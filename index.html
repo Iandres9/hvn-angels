@@ -459,6 +459,24 @@
     .mbtn-secondary:hover { background: rgba(118,118,128,0.32); }
     .mbtn-danger { background: rgba(255,69,58,0.9); color: #fff; }
 
+    .steps { text-align: left; font-size: 0.9375rem; line-height: 1.55; white-space: normal; }
+    .steps p { margin-bottom: 10px; }
+    .steps a { color: var(--accent); }
+    .bm-wrap { text-align: center; margin: 4px 0 14px !important; }
+    .bm-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 22px;
+      background: var(--accent-soft); color: #fff !important; text-decoration: none; font-weight: 600;
+      border: 1px dashed rgba(10,132,255,0.8); cursor: grab;
+    }
+    .bm-btn::before { content: '★'; color: var(--accent); }
+    .steps details { margin-top: 6px; color: var(--text-2); }
+    .steps summary { cursor: pointer; color: var(--text-2); min-height: 32px; }
+    .code-wrap { position: relative; margin-top: 6px; }
+    .code-wrap pre {
+      background: rgba(0,0,0,0.4); border-radius: 10px; padding: 10px 64px 10px 10px;
+      font-size: 0.6875rem; max-height: 90px; overflow: auto; white-space: pre-wrap; word-break: break-all;
+    }
+    .copy-btn { position: absolute; top: 6px; right: 6px; background: var(--fill); border-radius: 8px; padding: 4px 10px; font-size: 0.75rem; }
     .sum-rows { text-align: left; font-size: 1rem; }
     .sum-row { display: flex; justify-content: space-between; gap: 24px; padding: 8px 0; }
     .sum-row span:first-child { color: var(--text-2); }
@@ -659,7 +677,7 @@
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg>
       </button>
     </section>
-    <p class="footnote">Pulls the latest names from the Google Form. Needs a desktop browser.</p>
+    <p class="footnote" id="listsInfo"></p>
 
     <div class="group-label">Your data</div>
     <section class="card glass list">
@@ -685,7 +703,7 @@
         <span class="row-label danger-text">Disconnect Dropbox</span>
       </button>
     </section>
-    <p class="footnote" id="syncStatus"></p>
+    <p class="footnote"><span id="syncStatus"></span><br>Your entries and name lists are kept in one file, <em>hvn-angels.json</em>, in Dropbox under Apps (Aplicaciones) › your app’s folder. Syncs when the app opens, when you come back to it, and after you send or delete an entry.</p>
 
     <div class="group-label">&nbsp;</div>
     <section class="card glass list">
@@ -771,88 +789,97 @@ function refreshDropdowns() {
   if (last && ANGELS.includes(last)) angelDD.setValue(last);
 }
 
-const _UPDATE_CMD =
-`(function(){
-  var out={angels:[],projects:[]};
-  function s(a){if(!Array.isArray(a))return;a.forEach(function(x){
-    if(Array.isArray(x)&&typeof x[1]=='string'&&x[4]&&x[4][0]&&x[4][0][1]){
-      var v=x[4][0][1].map(function(c){return c[0];}).filter(Boolean);
-      if(v.length>=2){var t=x[1].toLowerCase();
-        if(/ангел|angel/.test(t))out.angels=v;
-        if(/проект|project/.test(t))out.projects=v;}}s(x);});}
-  try{s(FB_PUBLIC_LOAD_DATA_);}catch(e){alert('Error: '+e);return;}
-  copy(JSON.stringify(out));
-  alert('Copied! Paste it in the app.');
-})();`;
+/* ================================================================
+ * UPDATE NAME LISTS FROM THE GOOGLE FORM
+ * A bookmark run on the Google Form reads its Angel and Project
+ * options and opens this app with them in the URL fragment (the part
+ * after #, which never leaves the browser). The app saves them, clears
+ * the fragment and syncs them to Dropbox, so every device gets them.
+ * ================================================================ */
+const APP_HOME = location.protocol === 'https:'
+  ? location.origin + location.pathname
+  : 'https://iandres9.github.io/hvn-angels/';
+
+function listsScript() {
+  return "(function(){var o={angels:[],projects:[]};" +
+    "function s(a){if(!Array.isArray(a))return;a.forEach(function(x){" +
+    "if(Array.isArray(x)&&typeof x[1]=='string'&&x[4]&&x[4][0]&&x[4][0][1]){" +
+    "var v=x[4][0][1].map(function(c){return c[0];}).filter(Boolean);" +
+    "if(v.length>=2){var t=x[1].toLowerCase();" +
+    "if(/\\u0430\\u043d\\u0433\\u0435\\u043b|angel/.test(t))o.angels=v;" +
+    "if(/\\u043f\\u0440\\u043e\\u0435\\u043a\\u0442|project/.test(t))o.projects=v;}}s(x);});}" +
+    "try{s(FB_PUBLIC_LOAD_DATA_);}catch(e){alert('Open the HVN Google Form first, then use this again.');return;}" +
+    "if(!o.angels.length||!o.projects.length){alert('Could not find the Angel and Project lists on this page.');return;}" +
+    "window.open(" + JSON.stringify(APP_HOME) + "+'\\x23lists='+encodeURIComponent(JSON.stringify(o)),'_blank');})();";
+}
+const _UPDATE_CMD = listsScript();
+
+function applyListsFromHash() {
+  if (!location.hash.startsWith('#lists=')) return false;
+  let data = null;
+  try { data = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+  const ok = a => Array.isArray(a) && a.length >= 2 && a.length <= 500 &&
+    a.every(x => typeof x === 'string' && x.length > 0 && x.length <= 200);
+  if (!data || !ok(data.angels) || !ok(data.projects)) {
+    showToast('Those lists didn\'t look right. Nothing changed.');
+    return false;
+  }
+  ANGELS = data.angels; PROJECTS = data.projects;
+  localStorage.setItem('hvnAngels', JSON.stringify(ANGELS));
+  localStorage.setItem('hvnProjects', JSON.stringify(PROJECTS));
+  localStorage.setItem('hvnListsMeta', JSON.stringify({ updatedAt: Date.now() }));
+  const keepP = projectDD && projectDD.getValue();
+  refreshDropdowns();
+  if (keepP && PROJECTS.includes(keepP)) projectDD.setValue(keepP);
+  renderListsInfo();
+  Sync.soon();
+  showToast('Names updated: ' + ANGELS.length + ' angels, ' + PROJECTS.length + ' projects.' +
+    (Sync.connected() ? ' Syncing to your other devices.' : ''));
+  return true;
+}
+
+function renderListsInfo() {
+  const el = document.getElementById('listsInfo');
+  if (!el) return;
+  el.textContent = ANGELS.length
+    ? ANGELS.length + ' angels and ' + PROJECTS.length + ' projects loaded.'
+    : 'No names loaded yet. Import HVN_names.json, or use the bookmark below.';
+}
 
 function showUpdateListsModal() {
-  document.querySelector('.modal-box').style.maxWidth = '540px';
   _onDismiss = null;
-  _mTitle.textContent = 'Update Lists';
+  _mTitle.textContent = 'Update names from the form';
   _mBtns.innerHTML = '';
-
   _mMsg.innerHTML =
-    '<div style="text-align:left;font-size:0.88rem;line-height:1.65">' +
-      '<p style="margin-bottom:10px"><strong>1.</strong> ' +
-        '<a href="' + FORM_CONFIG.url + '" target="_blank" style="color:#7eb8f7;text-decoration:none">' +
-        'Open the Google Form ↗</a></p>' +
-      '<p style="margin-bottom:6px"><strong>2.</strong> Press <strong>F12</strong> → ' +
-        '<strong>Console</strong> tab, paste this and press Enter:</p>' +
-      '<div style="position:relative;margin-bottom:12px">' +
-        '<pre id="_ucmd" style="background:rgba(0,0,0,0.38);border-radius:6px;padding:9px 42px 9px 10px;' +
-        'font-size:0.68rem;max-height:82px;overflow:auto;white-space:pre-wrap;word-break:break-all;' +
-        'margin:0;cursor:pointer;line-height:1.5">' + _UPDATE_CMD.trim() + '</pre>' +
-        '<button id="_ucopy" style="position:absolute;top:6px;right:6px;background:rgba(255,255,255,0.15);' +
-        'border:none;color:#fff;border-radius:4px;padding:3px 8px;font-size:0.68rem;cursor:pointer">' +
-        'Copy</button>' +
-      '</div>' +
-      '<p style="margin-bottom:6px"><strong>3.</strong> Paste the result here:</p>' +
-      '<textarea id="_upaste" rows="3" ' +
-        'placeholder=\'{"angels":[...],"projects":[...]}\' ' +
-        'style="width:100%;box-sizing:border-box;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.2);' +
-        'border-radius:6px;color:#fff;font-family:monospace;font-size:0.78rem;padding:8px;' +
-        'resize:vertical;outline:none"></textarea>' +
+    '<div class="steps">' +
+      '<p>Set up once, on a desktop browser:</p>' +
+      '<p><strong>1.</strong> Drag this button to your bookmarks bar. Press Ctrl+Shift+B if the bar is hidden.</p>' +
+      '<p class="bm-wrap"><a class="bm-btn" id="_bm" href="javascript:' + escAttr(_UPDATE_CMD) + '">HVN names</a></p>' +
+      '<p><strong>2.</strong> Whenever names change, <a id="_formLink" target="_blank" rel="noopener">open the Google Form</a> and click the bookmark. ' +
+        'The app opens with the new lists and syncs them to your phone.</p>' +
+      '<details><summary>Bookmark not working?</summary>' +
+        '<p>On the Google Form, press F12, open the Console tab, paste this and press Enter:</p>' +
+        '<div class="code-wrap"><pre id="_ucmd"></pre><button id="_ucopy" class="copy-btn">Copy</button></div>' +
+      '</details>' +
     '</div>';
-
-  function copyCmd() {
-    navigator.clipboard.writeText(_UPDATE_CMD.trim()).then(function() {
-      const b = document.getElementById('_ucopy');
-      if (b) { b.textContent = 'Copied!'; setTimeout(function() { if (document.getElementById('_ucopy')) document.getElementById('_ucopy').textContent = 'Copy'; }, 2000); }
-    });
-  }
-  document.getElementById('_ucopy').addEventListener('click', copyCmd);
-  document.getElementById('_ucmd').addEventListener('click', copyCmd);
-
-  const btnSave = document.createElement('button');
-  btnSave.className = 'mbtn mbtn-primary';
-  btnSave.textContent = 'Save lists';
-  btnSave.addEventListener('click', function() {
-    const raw = (document.getElementById('_upaste').value || '').trim();
-    if (!raw) { showToast('Paste the result first.'); return; }
-    try {
-      const data = JSON.parse(raw);
-      let changed = false;
-      if (Array.isArray(data.angels) && data.angels.length >= 3) {
-        ANGELS = data.angels; localStorage.setItem('hvnAngels', JSON.stringify(ANGELS)); changed = true;
-      }
-      if (Array.isArray(data.projects) && data.projects.length >= 3) {
-        PROJECTS = data.projects; localStorage.setItem('hvnProjects', JSON.stringify(PROJECTS)); changed = true;
-      }
-      if (changed) {
-        localStorage.setItem('hvnListsMeta', JSON.stringify({ updatedAt: Date.now() }));
-        refreshDropdowns(); closeModal(); showToast('Lists updated.'); Sync.soon();
-      }
-      else showToast('Nothing recognised. Copy the result from the console again.');
-    } catch(e) { showToast('That doesn\'t look like the full result. Copy it again.'); }
+  document.getElementById('_formLink').href = FORM_CONFIG.url;
+  document.getElementById('_ucmd').textContent = _UPDATE_CMD;
+  document.getElementById('_bm').addEventListener('click', e => {
+    e.preventDefault();
+    showToast('Drag it to the bookmarks bar, then click it on the Google Form.');
   });
+  const copyCmd = () => navigator.clipboard.writeText(_UPDATE_CMD).then(() => {
+    const b = document.getElementById('_ucopy');
+    if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); }
+  });
+  document.getElementById('_ucopy').addEventListener('click', copyCmd);
 
-  const btnCancel = document.createElement('button');
-  btnCancel.className = 'mbtn mbtn-secondary';
-  btnCancel.textContent = 'Cancel';
-  btnCancel.addEventListener('click', closeModal);
-
-  _mBtns.appendChild(btnSave);
-  _mBtns.appendChild(btnCancel);
+  const done = document.createElement('button');
+  done.className = 'mbtn mbtn-primary';
+  done.textContent = 'Done';
+  done.addEventListener('click', closeModal);
+  _mBtns.appendChild(done);
   openOverlay();
 }
 
@@ -902,7 +929,7 @@ class SearchableDropdown {
     if (items.length === 0) {
       this._list.innerHTML = '<div class="sd-empty">' + (this.options.length
         ? 'No results'
-        : 'No names yet. Connect Dropbox in Settings to load them.') + '</div>';
+        : 'No names yet. Load them in Settings.') + '</div>';
       return;
     }
     this._list.innerHTML = items.map(o =>
@@ -1992,6 +2019,7 @@ function importBackup(file) {
         }
         refreshDropdowns();
         restoreDraft();
+        renderListsInfo();
       }
 
       renderProgress();
@@ -2293,6 +2321,7 @@ function applySnapshot(s) {
     }
   }
   if (_view === 'progress') renderProgress();
+  renderListsInfo();
 }
 
 function renderSyncStatus() {
@@ -2334,8 +2363,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Init dropdowns
   refreshDropdowns();
+  applyListsFromHash();
+  renderListsInfo();
   restoreDraft();
   restoreTimer();
+  window.addEventListener('hashchange', applyListsFromHash);
   updateHours();
 
   ['description', 'dateField', 'clockIn', 'clockOut', 'totalTime'].forEach(id => {
