@@ -21,10 +21,10 @@
     :root {
       color-scheme: dark;
       --bg: #050507;
-      --glass: rgba(30, 30, 34, 0.55);
+      --glass: rgba(28, 28, 32, 0.42);
       --glass-strong: rgba(28, 28, 32, 0.78);
-      --glass-edge: rgba(255, 255, 255, 0.09);
-      --glass-shine: rgba(255, 255, 255, 0.10);
+      --glass-edge: rgba(255, 255, 255, 0.06);
+      --glass-shine: rgba(255, 255, 255, 0.07);
       --fill: rgba(118, 118, 128, 0.24);
       --fill-2: rgba(118, 118, 128, 0.16);
       --sep: rgba(84, 84, 88, 0.55);
@@ -42,7 +42,7 @@
       --safe-right:  env(safe-area-inset-right, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left:   env(safe-area-inset-left, 0px);
-      --dock-h: 150px;
+      --dock-h: 96px;
       --spring: cubic-bezier(0.32, 0.72, 0, 1); /* iOS sheet curve, no overshoot */
     }
 
@@ -66,10 +66,10 @@
 
     /* ── Light behind the glass (static: nothing moves in the background) ── */
     .bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-    .orb { position: absolute; border-radius: 50%; filter: blur(90px); opacity: 0.55; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(100px); opacity: 0.38; }
     .o1 { width: 60vmax; height: 60vmax; left: -22vmax; top: -26vmax; background: radial-gradient(circle, #1c4fd8 0%, transparent 65%); }
-    .o2 { width: 50vmax; height: 50vmax; right: -24vmax; top: 18vh; background: radial-gradient(circle, #6b3fd4 0%, transparent 65%); opacity: 0.45; }
-    .o3 { width: 55vmax; height: 55vmax; left: -10vmax; bottom: -34vmax; background: radial-gradient(circle, #0f8f9e 0%, transparent 65%); opacity: 0.35; }
+    .o2 { width: 50vmax; height: 50vmax; right: -24vmax; top: 18vh; background: radial-gradient(circle, #6b3fd4 0%, transparent 65%); opacity: 0.26; }
+    .o3 { width: 55vmax; height: 55vmax; left: -10vmax; bottom: -34vmax; background: radial-gradient(circle, #0f8f9e 0%, transparent 65%); opacity: 0.2; }
 
     /* ── Glass ── */
     .glass {
@@ -77,7 +77,7 @@
       -webkit-backdrop-filter: var(--blur);
       backdrop-filter: var(--blur);
       border: 1px solid var(--glass-edge);
-      box-shadow: inset 0 1px 0 var(--glass-shine), 0 10px 40px rgba(0,0,0,0.35);
+      box-shadow: inset 0 1px 0 var(--glass-shine);
     }
 
     /* ── Page ── */
@@ -95,7 +95,7 @@
     /* ── Header: large title ── */
     .header {
       display: flex; align-items: flex-end; justify-content: space-between;
-      gap: 12px; margin: 4px 4px 20px;
+      gap: 12px; margin: 4px 4px 32px;
     }
     .eyebrow {
       font-size: 0.8125rem; font-weight: 600; text-transform: uppercase;
@@ -107,6 +107,7 @@
     }
     @media (min-width: 700px) { .logo { font-size: 2.5rem; } }
     .header-right { display: flex; gap: 8px; }
+    .icon-btn.glass { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .icon-btn {
       width: 44px; height: 44px; border-radius: 50%;
       display: inline-flex; align-items: center; justify-content: center;
@@ -118,19 +119,47 @@
     /* ── Section labels (iOS grouped list headers) ── */
     .group-label {
       font-size: 0.8125rem; font-weight: 600; text-transform: uppercase;
-      letter-spacing: 0.04em; color: var(--text-3);
-      margin: 24px 16px 8px;
+      letter-spacing: 0.05em; color: var(--text-3);
+      margin: 36px 16px 10px;
+    }
+    .group-label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+    .label-link {
+      text-transform: none; letter-spacing: 0; font-size: 0.875rem; font-weight: 500;
+      color: var(--accent); min-height: 36px; padding: 0 2px;
     }
 
     .card { border-radius: var(--radius); position: relative; }
     .card:focus-within { z-index: 20; }
 
     /* ── Timer hero ── */
-    .timer-card {
-      padding: 24px 20px 20px;
-      display: flex; flex-direction: column; align-items: center; gap: 18px;
+    .timer-card { padding: 8px 8px 8px 10px; }
+    .timer-row { display: flex; align-items: center; gap: 10px; }
+    .timer-toggle {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
+      min-height: 48px; padding: 4px 6px 4px 2px; border-radius: 14px; text-align: left;
     }
-    .ring-wrap { position: relative; width: 208px; height: 208px; }
+    .timer-toggle:hover .tc-chev { color: var(--text-2); }
+    .mini-ring { width: 34px; height: 34px; flex-shrink: 0; transform: rotate(-90deg); }
+    .tc-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .tc-time { font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .timer-card:not(.running) .tc-time { font-weight: 500; }
+    .tc-sub { font-size: 0.8125rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+    .tc-label { display: none; font-weight: 600; padding-left: 6px; }
+    .tc-chev { width: 16px; height: 16px; margin-left: auto; color: var(--text-3); flex-shrink: 0; transition: transform 0.45s var(--spring), color 0.15s; }
+    .timer-card.expanded .tc-chev { transform: rotate(180deg); }
+    .timer-card.expanded .mini-ring, .timer-card.expanded .tc-text { display: none; }
+    .timer-card.expanded .tc-label { display: inline; }
+
+    .timer-full { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--spring); }
+    .timer-card.expanded .timer-full { grid-template-rows: 1fr; }
+    .timer-full-inner { min-height: 0; overflow: hidden; display: flex; justify-content: center; }
+    .timer-full .ring-wrap {
+      margin: 16px 0 20px; opacity: 0; transform: scale(0.8);
+      transition: opacity 0.3s ease, transform 0.5s var(--spring);
+    }
+    .timer-card.expanded .timer-full .ring-wrap { opacity: 1; transform: none; }
+
+    .ring-wrap { position: relative; width: 196px; height: 196px; }
     .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
     .ring-track { stroke: rgba(255,255,255,0.08); }
     .ring-prog {
@@ -146,7 +175,7 @@
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
     }
     .timer-elapsed {
-      font-size: 2.25rem; font-weight: 300; line-height: 1;
+      font-size: 1.9rem; font-weight: 300; line-height: 1;
       font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
       color: var(--text-3);
     }
@@ -154,17 +183,16 @@
     .timer-sub { font-size: 0.875rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
     .timer-card.running .timer-sub { color: var(--text-2); }
 
-    .timer-actions { display: flex; gap: 12px; width: 100%; max-width: 320px; }
     .timer-main, .stop-btn {
-      flex: 1; min-height: 52px; border-radius: 26px;
-      font-size: 1.0625rem; font-weight: 600;
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      flex: 0 0 auto; min-height: 40px; padding: 0 18px; border-radius: 20px;
+      font-size: 0.9375rem; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     }
     .timer-main { background: rgba(48,209,88,0.20); color: #4fe07a; }
     .timer-main:hover { background: rgba(48,209,88,0.28); }
     .stop-btn { background: rgba(255,69,58,0.20); color: #ff6961; }
     .stop-btn:hover { background: rgba(255,69,58,0.28); }
-    .timer-main svg, .stop-btn svg { width: 16px; height: 16px; }
+    .timer-main svg, .stop-btn svg { width: 12px; height: 12px; }
 
     /* ── Grouped list rows ── */
     .list { padding: 0; }
@@ -199,6 +227,15 @@
     }
     .time-inp::-webkit-calendar-picker-indicator { opacity: 0.7; cursor: pointer; }
     #totalTime { width: 170px; text-align: right; }
+    .clock-field { gap: 6px; align-items: center; }
+    .clock-inp { width: 92px; text-align: center; }
+    .clock-inp::placeholder { color: var(--text-3); }
+    .clock-inp.bad { box-shadow: 0 0 0 2px var(--red); }
+    .ampm {
+      min-width: 48px; min-height: 36px; border-radius: 9px;
+      background: var(--fill-2); color: var(--text-2); font-size: 0.8125rem; font-weight: 600;
+    }
+    .seg-small { flex: 0 0 auto; width: 200px; }
     #totalTime::placeholder { color: var(--text-3); }
 
     /* Segmented control */
@@ -264,7 +301,7 @@
 
     /* ── Summary ── */
     .summary {
-      margin-top: 16px; padding: 16px 20px;
+      margin-top: 20px; padding: 16px 20px;
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
       min-height: 76px;
     }
@@ -283,27 +320,29 @@
       pointer-events: none;
     }
     .dock::before { /* soft scroll-edge fade instead of a hard line */
-      content: ''; position: absolute; inset: -40px 0 0 0; z-index: -1;
-      background: linear-gradient(to bottom, transparent, rgba(5,5,7,0.85) 55%);
+      content: ''; position: absolute; inset: -32px 0 0 0; z-index: -1;
+      background: linear-gradient(to bottom, transparent, rgba(5,5,7,0.8) 60%);
       pointer-events: none;
     }
     .dock-inner { max-width: 568px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
     .dock-inner > * { pointer-events: auto; }
     .primary-btn {
-      min-height: 54px; border-radius: 27px;
+      min-height: 52px; border-radius: 26px;
+      animation: rise 0.45s var(--spring);
       background: var(--accent); color: #fff;
       font-size: 1.0625rem; font-weight: 600;
       box-shadow: 0 8px 24px rgba(10,132,255,0.35);
     }
     .primary-btn:hover { background: #2a93ff; }
     .tabbar {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      border-radius: 30px; padding: 5px; min-height: 60px;
-      position: relative;
+      display: grid; grid-template-columns: repeat(3, 88px);
+      border-radius: 28px; padding: 4px; min-height: 56px;
+      position: relative; align-self: center;
+      background: rgba(30, 30, 34, 0.62);
     }
     .tab-thumb {
-      position: absolute; top: 5px; bottom: 5px; left: 5px;
-      width: calc((100% - 10px) / 3); border-radius: 25px;
+      position: absolute; top: 4px; bottom: 4px; left: 4px;
+      width: 88px; border-radius: 24px;
       background: rgba(255,255,255,0.10);
       transition: transform 0.4s var(--spring);
     }
@@ -317,6 +356,7 @@
 
     /* ── Views ── */
     .view { animation: view-in 0.28s ease-out; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
     @keyframes view-in { from { opacity: 0; transform: translateY(6px); } }
 
     /* ── Progress ── */
@@ -570,27 +610,44 @@
 
     <!-- Timer -->
     <section class="card glass timer-card" id="timerCard" aria-label="Timer">
-      <div class="ring-wrap">
-        <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
-          <circle class="ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="14"/>
-          <circle class="ring-prog" id="ringProg" cx="110" cy="110" r="96" fill="none" stroke-width="14" stroke-linecap="round"
-                  stroke-dasharray="603.19" stroke-dashoffset="603.19"/>
-        </svg>
-        <div class="ring-center">
-          <div class="timer-elapsed" id="timerElapsed" role="timer">00:00:00</div>
-          <div class="timer-sub" id="timerSub">Goal 8h</div>
-        </div>
-      </div>
-      <div class="timer-actions">
+      <div class="timer-row">
+        <button class="timer-toggle" id="timerToggle" aria-expanded="false" aria-controls="timerFull" title="Show the big timer">
+          <svg class="mini-ring" viewBox="0 0 40 40" aria-hidden="true">
+            <circle class="ring-track" cx="20" cy="20" r="16" fill="none" stroke-width="4"/>
+            <circle class="ring-prog" id="miniProg" cx="20" cy="20" r="16" fill="none" stroke-width="4" stroke-linecap="round"
+                    stroke-dasharray="100.53" stroke-dashoffset="100.53"/>
+          </svg>
+          <span class="tc-text">
+            <span class="tc-time" id="timerElapsedMini">Timer</span>
+            <span class="tc-sub" id="timerSubMini">Goal 8h</span>
+          </span>
+          <span class="tc-label">Timer</span>
+          <svg class="tc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
+        </button>
         <button class="timer-main" id="timerLaunchBtn">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z"/></svg>
-          Start timer
+          Start
         </button>
         <div id="timerBar" class="hidden" style="display:contents">
           <button class="stop-btn" id="stopBtn">
             <svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="2"/></svg>
             Stop
           </button>
+        </div>
+      </div>
+      <div class="timer-full" id="timerFull">
+        <div class="timer-full-inner">
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="ring-track" cx="110" cy="110" r="96" fill="none" stroke-width="12"/>
+              <circle class="ring-prog" id="ringProg" cx="110" cy="110" r="96" fill="none" stroke-width="12" stroke-linecap="round"
+                      stroke-dasharray="603.19" stroke-dashoffset="603.19"/>
+            </svg>
+            <div class="ring-center">
+              <div class="timer-elapsed" id="timerElapsed" role="timer">00:00:00</div>
+              <div class="timer-sub" id="timerSub">Goal 8h</div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -613,33 +670,38 @@
     </section>
 
     <!-- When -->
-    <div class="group-label">Time</div>
+    <div class="group-label group-label-row">
+      <span>Time</span>
+      <button class="label-link" id="timeModeBtn">Use total hours</button>
+    </div>
     <section class="card glass list">
       <div class="row">
         <label class="row-label" for="dateField">Date</label>
         <div class="row-value"><input type="date" class="time-inp" id="dateField"></div>
       </div>
-      <div class="row">
-        <div class="segmented" id="timeModeSeg" role="group" aria-label="How to enter time">
-          <span class="seg-thumb" aria-hidden="true"></span>
-          <button class="seg-btn" id="segClock" aria-pressed="true">Clock in / out</button>
-          <button class="seg-btn" id="segTotal" aria-pressed="false">Total hours</button>
-        </div>
-        <input type="checkbox" id="byTotalChk" class="hidden" tabindex="-1" aria-hidden="true">
-      </div>
       <div class="row" id="clockInGroup">
-        <label class="row-label" for="clockIn">Clock in</label>
-        <div class="row-value"><input type="time" step="1" class="time-inp" id="clockIn"></div>
+        <label class="row-label" for="clockInText">Clock in</label>
+        <div class="row-value clock-field">
+          <input type="text" class="time-inp clock-inp" id="clockInText" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="--:--">
+          <button class="ampm hidden" id="clockInAmPm" aria-label="Switch AM or PM">AM</button>
+          <input type="hidden" id="clockIn">
+        </div>
       </div>
       <div class="row" id="clockOutGroup">
-        <label class="row-label" for="clockOut">Clock out</label>
-        <div class="row-value"><input type="time" step="1" class="time-inp" id="clockOut"></div>
+        <label class="row-label" for="clockOutText">Clock out</label>
+        <div class="row-value clock-field">
+          <input type="text" class="time-inp clock-inp" id="clockOutText" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="--:--">
+          <button class="ampm hidden" id="clockOutAmPm" aria-label="Switch AM or PM">PM</button>
+          <input type="hidden" id="clockOut">
+        </div>
       </div>
       <div class="row hidden" id="totalGroup">
         <label class="row-label" for="totalTime">Total</label>
         <div class="row-value"><input type="text" class="time-inp" id="totalTime" autocomplete="off" spellcheck="false" inputmode="text" placeholder="8:30 or 8h 30m"></div>
       </div>
     </section>
+
+    <input type="checkbox" id="byTotalChk" class="hidden" tabindex="-1" aria-hidden="true">
 
     <!-- Live summary of what will be sent -->
     <section class="card glass summary" id="hoursDisplay" aria-live="polite"></section>
@@ -679,6 +741,20 @@
     </section>
     <p class="footnote" id="listsInfo"></p>
 
+    <div class="group-label">Time format</div>
+    <section class="card glass list">
+      <div class="row">
+        <span class="row-label">Clock times</span>
+        <div class="row-value">
+          <div class="segmented seg-small" id="fmtSeg" role="group" aria-label="Clock time format">
+            <span class="seg-thumb" aria-hidden="true"></span>
+            <button class="seg-btn" id="fmt24" aria-pressed="true">24-hour</button>
+            <button class="seg-btn" id="fmt12" aria-pressed="false">AM / PM</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <div class="group-label">Your data</div>
     <section class="card glass list">
       <button class="row set-row" id="backupBtn">
@@ -703,7 +779,7 @@
         <span class="row-label danger-text">Disconnect Dropbox</span>
       </button>
     </section>
-    <p class="footnote"><span id="syncStatus"></span><br>Your entries and name lists are kept in one file, <em>hvn-angels.json</em>, in Dropbox under Apps (Aplicaciones) › your app’s folder. Syncs when the app opens, when you come back to it, and after you send or delete an entry.</p>
+    <p class="footnote"><span id="syncStatus"></span><br>Stored in Dropbox › Apps › your app › hvn-angels.json. Syncs on open and after each send or delete.</p>
 
     <div class="group-label">&nbsp;</div>
     <section class="card glass list">
@@ -1215,17 +1291,20 @@ function currentTotalSecs() {
 }
 
 function updateHours() {
+  renderTimeFields();
   const total = currentTotalSecs();
+  updateDock(total !== null);
   if (total === null) {
+    // Nothing to sum up yet: keep the screen quiet, show only real problems
     if (_totalChk.checked && _totalInp.value.trim()) {
       _hDisp.innerHTML = '<span class="summary-error">Can\'t read this time. Try 8:30 or 8h 30m.</span>';
-    } else if (_timerCard && _timerCard.classList.contains('running')) {
-      _hDisp.innerHTML = '<span class="summary-empty">Timer running. Stop it to see your hours.</span>';
+      _hDisp.classList.remove('hidden');
     } else {
-      _hDisp.innerHTML = '<span class="summary-empty">Enter your time, or start the timer.</span>';
+      _hDisp.classList.add('hidden');
     }
     return;
   }
+  _hDisp.classList.remove('hidden');
   const reg = calcReg(total);
   _hDisp.innerHTML =
     '<div class="stat"><span class="stat-label">Worked</span><span class="stat-value">' + fmtSecs(total) + '</span>' +
@@ -1233,12 +1312,104 @@ function updateHours() {
     '<div class="stat" style="text-align:right"><span class="stat-label">Registered</span><span class="stat-value big">' + fmtSecs(reg) + '</span></div>';
 }
 
+/* Typed clock times. The hidden #clockIn / #clockOut keep "HH:MM:SS"
+ * (24h) for the rest of the app; the visible boxes show 24h or AM/PM. */
+const TIMEFMT_KEY = 'hvnTimeFormat';            // '24' (default) or '12'
+function use12h() { return localStorage.getItem(TIMEFMT_KEY) === '12'; }
+
+// "930", "0930", "9:30", "9.30", "9", "17:45", "9:30pm", "9 pm", "9:30:15" -> "HH:MM:SS" or null
+function parseClock(str, pmHint) {
+  let t = (str || '').trim().toLowerCase().replace(/\s+/g, '');
+  if (!t) return '';
+  let suffix = null;
+  const m0 = t.match(/(a|p)\.?m?\.?$/);
+  if (m0) { suffix = m0[1]; t = t.slice(0, m0.index); }
+  let h, m = 0, sec = 0;
+  let mm = t.match(/^(\d{1,2})[:.h](\d{1,2})(?:[:.](\d{1,2}))?$/);
+  if (mm) { h = +mm[1]; m = +mm[2]; sec = +(mm[3] || 0); }
+  else if (/^\d{1,2}$/.test(t)) { h = +t; }
+  else if (/^\d{3,4}$/.test(t)) { h = +t.slice(0, t.length - 2); m = +t.slice(-2); }
+  else return null;
+  if (suffix) {
+    if (h < 1 || h > 12) return null;
+    h = (h % 12) + (suffix === 'p' ? 12 : 0);
+  } else if (use12h() && h >= 1 && h <= 12) {
+    h = (h % 12) + (pmHint ? 12 : 0);   // 13–23 or 0 typed in AM/PM mode still read as 24h
+  }
+  if (h > 23 || m > 59 || sec > 59) return null;
+  return pad2(h) + ':' + pad2(m) + ':' + pad2(sec);
+}
+
+function fmtClock(v) {
+  if (!v) return '';
+  const [h, m] = v.split(':').map(Number);
+  if (!use12h()) return pad2(h) + ':' + pad2(m);
+  return ((h % 12) || 12) + ':' + pad2(m);
+}
+function isPM(v) { return !!v && +v.split(':')[0] >= 12; }
+function fmtClockFull(v) {
+  if (!v) return '—';
+  return fmtClock(v) + (use12h() ? (isPM(v) ? ' PM' : ' AM') : '');
+}
+
+const CLOCKS = [
+  { hidden: 'clockIn',  text: 'clockInText',  ampm: 'clockInAmPm',  defPM: false },
+  { hidden: 'clockOut', text: 'clockOutText', ampm: 'clockOutAmPm', defPM: true  }
+];
+
+// Show the canonical values in the boxes (skips a box you're typing in)
+function renderTimeFields() {
+  const twelve = use12h();
+  CLOCKS.forEach(c => {
+    const hid = document.getElementById(c.hidden), txt = document.getElementById(c.text), ap = document.getElementById(c.ampm);
+    if (!txt) return;
+    ap.classList.toggle('hidden', !twelve);
+    if (twelve) ap.textContent = hid.value ? (isPM(hid.value) ? 'PM' : 'AM') : (ap.dataset.pm === '1' || (!ap.dataset.pm && c.defPM) ? 'PM' : 'AM');
+    txt.placeholder = '--:--';
+    if (document.activeElement !== txt) {
+      txt.value = fmtClock(hid.value);
+      txt.classList.remove('bad');
+    }
+  });
+}
+
+function commitClock(c, fromTyping) {
+  const hid = document.getElementById(c.hidden), txt = document.getElementById(c.text), ap = document.getElementById(c.ampm);
+  const pmHint = ap.textContent === 'PM';
+  const v = parseClock(txt.value, pmHint);
+  if (v === null) { if (!fromTyping) txt.classList.add('bad'); return; }
+  txt.classList.remove('bad');
+  if (v !== hid.value) {
+    hid.value = v;
+    hid.dispatchEvent(new Event('change'));
+  }
+  if (!fromTyping) renderTimeFields();
+}
+
+function bindClockFields() {
+  CLOCKS.forEach(c => {
+    const txt = document.getElementById(c.text), ap = document.getElementById(c.ampm), hid = document.getElementById(c.hidden);
+    txt.addEventListener('input', () => commitClock(c, true));
+    txt.addEventListener('blur', () => commitClock(c, false));
+    txt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); txt.blur(); } });
+    ap.addEventListener('click', () => {
+      const toPM = ap.textContent !== 'PM';
+      ap.textContent = toPM ? 'PM' : 'AM';
+      ap.dataset.pm = toPM ? '1' : '0';
+      if (hid.value) {
+        let [h, m, sec] = hid.value.split(':').map(Number);
+        h = toPM ? (h % 12) + 12 : h % 12;
+        hid.value = pad2(h) + ':' + pad2(m) + ':' + pad2(sec || 0);
+        hid.dispatchEvent(new Event('change'));
+      }
+    });
+  });
+}
+
 // Switch between Clock In/Out (2 boxes) and Total time (1 box)
 function applyTimeMode() {
   const byTotal = _totalChk.checked;
-  document.getElementById('timeModeSeg').classList.toggle('total', byTotal);
-  document.getElementById('segClock').setAttribute('aria-pressed', String(!byTotal));
-  document.getElementById('segTotal').setAttribute('aria-pressed', String(byTotal));
+  document.getElementById('timeModeBtn').textContent = byTotal ? 'Use clock in / out' : 'Use total hours';
   document.getElementById('clockInGroup').classList.toggle('hidden', byTotal);
   document.getElementById('clockOutGroup').classList.toggle('hidden', byTotal);
   document.getElementById('totalGroup').classList.toggle('hidden', !byTotal);
@@ -1308,6 +1479,10 @@ function launchTimer() {
 }
 
 const RING_LEN = 2 * Math.PI * 96;
+const MINI_LEN = 2 * Math.PI * 16;
+const _miniProg = document.getElementById('miniProg');
+const _tMini    = document.getElementById('timerElapsedMini');
+const _tSubMini = document.getElementById('timerSubMini');
 const _timerCard = document.getElementById('timerCard');
 const _ringProg  = document.getElementById('ringProg');
 const _timerSub  = document.getElementById('timerSub');
@@ -1319,8 +1494,12 @@ function setRunningUI(on) {
   if (!on) {
     _timerElapsed.textContent = '00:00:00';
     _ringProg.style.strokeDashoffset = RING_LEN;
+    _miniProg.style.strokeDashoffset = MINI_LEN;
     _ringProg.classList.remove('near', 'done');
+    _miniProg.classList.remove('near', 'done');
     _timerSub.textContent = 'Goal 8h';
+    _tMini.textContent = 'Timer';
+    _tSubMini.textContent = 'Goal 8h';
   }
   updateHours();
 }
@@ -1329,8 +1508,11 @@ function renderRing(elapsed) {
   const goal = 8 * 3600;
   const frac = Math.min(1, elapsed / goal);
   _ringProg.style.strokeDashoffset = RING_LEN * (1 - frac);
-  _ringProg.classList.toggle('near', elapsed >= 7 * 3600 && elapsed < goal);
-  _ringProg.classList.toggle('done', elapsed >= goal);
+  _miniProg.style.strokeDashoffset = MINI_LEN * (1 - frac);
+  [_ringProg, _miniProg].forEach(r => {
+    r.classList.toggle('near', elapsed >= 7 * 3600 && elapsed < goal);
+    r.classList.toggle('done', elapsed >= goal);
+  });
   if (elapsed >= goal) {
     const over = elapsed - goal;
     _timerSub.textContent = 'Goal reached · +' + Math.floor(over / 3600) + 'h ' + pad2(Math.floor((over % 3600) / 60)) + 'm';
@@ -1338,6 +1520,8 @@ function renderRing(elapsed) {
     const left = goal - elapsed;
     _timerSub.textContent = Math.floor(left / 3600) + 'h ' + pad2(Math.floor((left % 3600) / 60)) + 'm to 8h';
   }
+  _tMini.textContent = _timerElapsed.textContent;
+  _tSubMini.textContent = _timerSub.textContent;
 }
 
 /* Timer state survives reloads: phones often unload a backgrounded tab,
@@ -1479,8 +1663,8 @@ function showStopPreview() {
     '<div class="sum-row' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><strong>' + val + '</strong></div>';
 
   let html = '<div class="sum-rows">';
-  html += row('Clock in',  ci || '—');
-  html += row('Clock out', co || '—');
+  html += row('Clock in',  fmtClockFull(ci));
+  html += row('Clock out', fmtClockFull(co));
   html += row('Worked',    fmtSecs(totalSecs));
   html += row('Break',     hasBreak ? '−1h (9h+ rule)' : 'None');
   html += row('Registered', fmtSecs(reg), 'total');
@@ -1757,7 +1941,7 @@ function renderDayView(entries) {
   } else {
     const total = dayEntries.reduce((s, e) => s + (e.registeredSecs || 0), 0);
     dayEntries.forEach(e => {
-      const clock = (e.clockIn && e.clockOut) ? e.clockIn.slice(0, 5) + ' – ' + e.clockOut.slice(0, 5) : 'Entered as total hours';
+      const clock = (e.clockIn && e.clockOut) ? fmtClockFull(e.clockIn) + ' – ' + fmtClockFull(e.clockOut) : 'Entered as total hours';
       html +=
         '<div class="entry">' +
           '<div class="entry-main">' +
@@ -1912,10 +2096,18 @@ function showView(name) {
     if (on) document.getElementById('tabThumb').style.transform = 'translateX(' + (i * 100) + '%)';
   });
   document.getElementById('viewTitle').textContent = VIEWS[name].title;
-  document.getElementById('exportBtn').classList.toggle('hidden', name !== 'log');
-  document.querySelector('.app').style.setProperty('--dock-h', name === 'log' ? '150px' : '96px');
+  updateDock();
   if (name === 'progress') { _selectedDay = null; renderProgress(); }
   window.scrollTo({ top: 0 });
+}
+
+// "Send to Google Form" only appears on Log, once there is time to send
+let _ready = false;
+function updateDock(ready) {
+  if (typeof ready === 'boolean') _ready = ready;
+  const show = _view === 'log' && _ready;
+  document.getElementById('exportBtn').classList.toggle('hidden', !show);
+  document.querySelector('.app').style.setProperty('--dock-h', show ? '156px' : '96px');
 }
 
 function showProgress() { showView('progress'); }
@@ -2407,8 +2599,31 @@ document.addEventListener('DOMContentLoaded', () => {
     _totalChk.checked = byTotal;
     _totalChk.dispatchEvent(new Event('change'));
   };
-  document.getElementById('segClock').addEventListener('click', () => setMode(false));
-  document.getElementById('segTotal').addEventListener('click', () => setMode(true));
+  document.getElementById('timeModeBtn').addEventListener('click', () => setMode(!_totalChk.checked));
+
+  // Clock fields + 24h / AM-PM preference
+  bindClockFields();
+  const renderFmt = () => {
+    const twelve = use12h();
+    document.getElementById('fmtSeg').classList.toggle('total', twelve);
+    document.getElementById('fmt24').setAttribute('aria-pressed', String(!twelve));
+    document.getElementById('fmt12').setAttribute('aria-pressed', String(twelve));
+    renderTimeFields();
+  };
+  document.getElementById('fmt24').addEventListener('click', () => { localStorage.setItem(TIMEFMT_KEY, '24'); renderFmt(); });
+  document.getElementById('fmt12').addEventListener('click', () => { localStorage.setItem(TIMEFMT_KEY, '12'); renderFmt(); });
+  renderFmt();
+
+  // Small timer bar <-> big ring
+  const tToggle = document.getElementById('timerToggle');
+  const setExpanded = on => {
+    _timerCard.classList.toggle('expanded', on);
+    tToggle.setAttribute('aria-expanded', String(on));
+    tToggle.title = on ? 'Make the timer small' : 'Show the big timer';
+    localStorage.setItem('hvnTimerExpanded', on ? '1' : '');
+  };
+  setExpanded(localStorage.getItem('hvnTimerExpanded') === '1');
+  tToggle.addEventListener('click', () => setExpanded(!_timerCard.classList.contains('expanded')));
   document.getElementById('prevMonthBtn').addEventListener('click', () => {
     _selectedDay = null;
     _progMonth--; if (_progMonth < 1) { _progMonth = 12; _progYear--; } renderProgress();
