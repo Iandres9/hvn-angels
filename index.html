@@ -130,6 +130,7 @@
 
     .card { border-radius: var(--radius); position: relative; }
     .card:focus-within { z-index: 20; }
+    .card:has(.sd-list:not(.hidden)) { z-index: 210; } /* an open list floats above the tab bar's fade */
 
     /* ── Timer hero ── */
     .timer-card { padding: 8px 8px 8px 10px; }
@@ -205,7 +206,7 @@
       content: ''; position: absolute; top: 0; left: 16px; right: 0;
       border-top: 0.5px solid var(--sep);
     }
-    .row { scroll-margin-top: 12px; }
+    .row { scroll-margin-top: calc(var(--safe-top) + 12px); }
     .row > label, .row-label {
       flex-shrink: 0; font-size: 1.0625rem; color: var(--text);
     }
@@ -258,6 +259,7 @@
 
     /* ── Searchable picker ── */
     .sd-wrap { position: relative; width: 100%; }
+    .row .sd-wrap { position: static; } /* the list lines up with the row, not the text box */
     .sd-control { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
     .sd-input {
       flex: 1; min-width: 0; background: none; border: none; outline: none;
@@ -277,8 +279,9 @@
     .sd-control.sd-error .sd-arrow { color: var(--red); }
 
     .sd-list {
-      position: absolute; top: calc(100% + 6px); right: -8px; left: -96px;
-      max-height: min(320px, 50vh); overflow-y: auto; overscroll-behavior: contain;
+      position: absolute; top: calc(100% + 2px); left: 8px; right: 8px;
+      max-height: var(--sd-max, 320px); overflow-y: auto; overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
       background: #26262a;
       -webkit-backdrop-filter: blur(40px) saturate(180%);
       backdrop-filter: blur(40px) saturate(180%);
@@ -286,7 +289,7 @@
       border-radius: 14px; padding: 6px;
       box-shadow: 0 20px 60px rgba(0,0,0,0.6);
       z-index: 300;
-      transform-origin: top right;
+      transform-origin: top center;
       animation: pop-in 0.22s var(--spring);
       scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.2) transparent;
     }
@@ -428,6 +431,21 @@
       body.editing .dock-inner > * { pointer-events: none; }
     }
     .dock { transition: opacity 0.2s ease, transform 0.35s var(--spring); }
+    /* While a picker is open on a phone, leave room below so its row can rise to the top */
+    @media (max-width: 640px) { body.picking .app { padding-bottom: 100vh; } }
+
+    /* Status bar: content scrolling under the clock fades into a dark material */
+    .top-scrim {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 250; pointer-events: none;
+      height: calc(var(--safe-top) + min(var(--safe-top), 14px));
+      background: linear-gradient(to bottom, rgba(5,5,7,0.88), rgba(5,5,7,0.6));
+      -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+      -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+      mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent);
+      opacity: 0; transition: opacity 0.2s ease;
+    }
+    body.scrolled .top-scrim { opacity: 1; }
+    .safe-probe { position: fixed; top: 0; left: 0; width: 0; height: var(--safe-top); visibility: hidden; pointer-events: none; }
     .entry { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; position: relative; }
     .entry + .entry::before { content: ''; position: absolute; top: 0; left: 16px; right: 0; border-top: 0.5px solid var(--sep); }
     .entry-main { flex: 1; min-width: 0; }
@@ -588,6 +606,8 @@
 </head>
 <body>
 
+<div class="top-scrim" aria-hidden="true"></div>
+<div class="safe-probe" id="safeProbe" aria-hidden="true"></div>
 <div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
 
 <div class="app">
@@ -971,6 +991,51 @@ function escAttr(v) { return escHtml(v).replace(/"/g, '&quot;'); }
 /* ================================================================
  * SEARCHABLE DROPDOWN
  * ================================================================ */
+// On a phone, an open picker rises to just under the status bar so the
+// names get the whole space above the keyboard; closing returns the page.
+const Picking = {
+  dd: null, y0: 0, back: 0, raf: 0,
+  phone() { return matchMedia('(max-width: 640px)').matches; },
+  safeTop() { const p = document.getElementById('safeProbe'); return p ? p.getBoundingClientRect().height : 0; },
+  start(dd) {
+    clearTimeout(this.back);
+    const fresh = !document.body.classList.contains('picking');
+    if (fresh) this.y0 = window.scrollY;
+    this.dd = dd;
+    if (this.phone()) {
+      document.body.classList.add('picking');
+      const row = dd.el.closest('.row') || dd.el;
+      const top = row.getBoundingClientRect().top + window.scrollY - this.safeTop() - 8;
+      window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion() ? 'auto' : 'smooth' });
+    }
+    dd._fit();
+    if (!this._on) {
+      this._on = () => { cancelAnimationFrame(this.raf); this.raf = requestAnimationFrame(() => this.dd && this.dd._fit()); };
+      window.addEventListener('scroll', this._on, { passive: true });
+      window.addEventListener('resize', this._on);
+      if (window.visualViewport) {
+        visualViewport.addEventListener('resize', this._on);
+        visualViewport.addEventListener('scroll', this._on);
+      }
+    }
+    // The keyboard is still sliding up: fit again once it has settled
+    setTimeout(() => this.dd === dd && dd._fit(), 350);
+  },
+  stop(dd) {
+    if (this.dd !== dd) return;
+    this.dd = null;
+    // Wait a beat: if focus jumps to the next picker, stay where we are
+    this.back = setTimeout(() => {
+      if (this.dd) return;
+      if (document.body.classList.contains('picking')) {
+        window.scrollTo({ top: this.y0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+        setTimeout(() => { if (!this.dd) document.body.classList.remove('picking'); }, 450);
+      }
+    }, 120);
+  }
+};
+function reduceMotion() { return matchMedia('(prefers-reduced-motion: reduce)').matches; }
+
 class SearchableDropdown {
   constructor(containerId, options, onChange) {
     this.el      = document.getElementById(containerId);
@@ -1017,8 +1082,22 @@ class SearchableDropdown {
         e.preventDefault();
         this.setValue(el.dataset.v);
         this._closeList();
+        this._inp.blur(); // done choosing: put the keyboard away
       });
     });
+  }
+
+  // Size the list to the space between its row and the keyboard (or the dock)
+  _fit() {
+    if (!this._open) return;
+    const row = this.el.closest('.row') || this.el;
+    const vv = window.visualViewport;
+    let bottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+    const dock = document.querySelector('.dock');
+    const dockHidden = document.body.classList.contains('editing') && matchMedia('(max-width: 640px)').matches;
+    if (dock && !dockHidden) bottom = Math.min(bottom, dock.getBoundingClientRect().top);
+    const room = Math.floor(bottom - row.getBoundingClientRect().bottom - 12);
+    this._list.style.setProperty('--sd-max', Math.max(132, Math.min(360, room)) + 'px');
   }
 
   _openList() {
@@ -1030,6 +1109,7 @@ class SearchableDropdown {
   }
 
   _closeList() {
+    if (this._open) Picking.stop(this);
     this._open = false;
     this._inp.setAttribute('aria-expanded', 'false');
     this._inp.placeholder = 'Choose';
@@ -1077,13 +1157,10 @@ class SearchableDropdown {
     });
 
     this._inp.addEventListener('focus', () => {
-      if (matchMedia('(max-width: 640px)').matches) {
-        const row = this.el.closest('.row') || this.el;
-        setTimeout(() => row.scrollIntoView({ block: 'start', behavior: 'smooth' }), 50);
-      }
       this._inp.value = '';
       this._renderList(this.options);
       this._openList();
+      Picking.start(this);
     });
 
     this._inp.addEventListener('input', () => {
@@ -2568,6 +2645,11 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('change', saveDraft);
   });
   _totalChk.addEventListener('change', saveDraft);
+
+  // Darken the status bar area once content scrolls under it
+  const _markScrolled = () => document.body.classList.toggle('scrolled', window.scrollY > 4);
+  window.addEventListener('scroll', _markScrolled, { passive: true });
+  _markScrolled();
 
   // Hide the dock while typing (phone keyboard)
   document.addEventListener('focusin', e => {
