@@ -1973,25 +1973,31 @@ function importBackup(file) {
         localStorage.setItem(k, JSON.stringify(existing));
       });
 
-      // Restore lists / last angel only when nothing is saved locally yet
+      // Restore lists when this browser has none yet (a new device or the web version)
+      let listsChanged = false;
       if (data.lists) {
-        if (!localStorage.getItem('hvnAngels') && Array.isArray(data.lists.angels) && data.lists.angels.length >= 3) {
+        if (!ANGELS.length && Array.isArray(data.lists.angels) && data.lists.angels.length >= 3) {
           ANGELS = data.lists.angels;
           localStorage.setItem('hvnAngels', JSON.stringify(ANGELS));
+          listsChanged = true;
         }
-        if (!localStorage.getItem('hvnProjects') && Array.isArray(data.lists.projects) && data.lists.projects.length >= 3) {
+        if (!PROJECTS.length && Array.isArray(data.lists.projects) && data.lists.projects.length >= 3) {
           PROJECTS = data.lists.projects;
           localStorage.setItem('hvnProjects', JSON.stringify(PROJECTS));
+          listsChanged = true;
         }
+        if (listsChanged) localStorage.setItem('hvnListsMeta', JSON.stringify({ updatedAt: Date.now() }));
         if (!localStorage.getItem('lastAngel') && data.lists.lastAngel) {
           localStorage.setItem('lastAngel', data.lists.lastAngel);
         }
         refreshDropdowns();
+        restoreDraft();
       }
 
       renderProgress();
       Sync.soon();
-      showToast('Imported ' + added + ' new entr' + (added === 1 ? 'y' : 'ies') + '.');
+      showToast((added ? 'Imported ' + added + ' new entr' + (added === 1 ? 'y' : 'ies') + '. ' : '') +
+        (listsChanged ? 'Names loaded.' : (added ? '' : 'Nothing new to import.')));
     } catch (e) {
       showToast('That file isn\'t a backup from this app. Nothing imported.');
     }
