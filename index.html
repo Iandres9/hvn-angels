@@ -284,7 +284,7 @@
     .timer-card { padding: 8px 8px 8px 10px; }
     .timer-row { display: flex; align-items: center; gap: 10px; }
     .timer-toggle {
-      flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px;
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; position: relative;
       min-height: 48px; padding: 4px 6px 4px 2px; border-radius: 14px; text-align: left;
     }
     .timer-toggle:hover .tc-chev { color: var(--text-2); }
@@ -293,20 +293,23 @@
     .tc-time { font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; }
     .timer-card:not(.running) .tc-time { font-weight: 500; }
     .tc-sub { font-size: 0.8125rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
-    .tc-label { display: none; font-weight: 600; padding-left: 6px; }
-    .tc-chev { width: 16px; height: 16px; margin-left: auto; color: var(--text-3); flex-shrink: 0; transition: transform 0.45s var(--spring), color 0.15s; }
-    .timer-card.expanded .tc-chev { transform: rotate(180deg); }
-    .timer-card.expanded .mini-ring, .timer-card.expanded .tc-text { display: none; }
-    .timer-card.expanded .tc-label { display: inline; }
-
-    .timer-full { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.5s var(--spring); }
-    .timer-card.expanded .timer-full { grid-template-rows: 1fr; }
-    .timer-full-inner { min-height: 0; overflow: hidden; display: flex; justify-content: center; }
-    .timer-full .ring-wrap {
-      margin: 16px 0 20px; opacity: 0; transform: scale(0.8);
-      transition: opacity 0.3s ease, transform 0.5s var(--spring);
+    /* "Timer" title of the open card: sits where the small ring was, fades in once the ring has left */
+    .tc-label {
+      position: absolute; left: 8px; top: 50%; transform: translateY(-50%);
+      font-weight: 600; opacity: 0; pointer-events: none;
     }
-    .timer-card.expanded .timer-full .ring-wrap { opacity: 1; transform: none; }
+    .tc-chev { width: 16px; height: 16px; margin-left: auto; color: var(--text-3); flex-shrink: 0; transition: color 0.15s; }
+
+    /* Small timer <-> big ring: one spring in JS (TimerMorph) drives the height,
+     * the ring's flight out of the small ring, and the fades. These are the resting states. */
+    .timer-full { height: 0; position: relative; }
+    .timer-card.expanded .timer-full { height: auto; }
+    .timer-full-inner { display: flex; justify-content: center; }
+    .timer-full .ring-wrap { margin: 16px 0 20px; opacity: 0; visibility: hidden; transform-origin: 50% 50%; }
+    .timer-card.expanded .timer-full .ring-wrap { opacity: 1; visibility: visible; }
+    .timer-card.expanded .mini-ring, .timer-card.expanded .tc-text { opacity: 0; }
+    .timer-card.expanded .tc-label { opacity: 1; }
+    .timer-card.expanded .tc-chev { transform: rotate(180deg); }
 
     .ring-wrap { position: relative; width: 196px; height: 196px; }
     .ring { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -381,6 +384,23 @@
     .clock-inp { width: 92px; text-align: center; }
     .clock-inp::placeholder { color: var(--text-3); }
     .clock-inp.bad { box-shadow: 0 0 0 2px var(--red); }
+    /* Wheel button: a see-through native time box over a clock glyph, so a tap opens the real wheel */
+    .wheel-btn {
+      position: relative; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%;
+      display: inline-grid; place-items: center; overflow: hidden;
+      background: var(--fill-2); color: var(--text-2);
+      transition: transform 0.12s ease-out, background-color 0.15s, color 0.15s;
+    }
+    .wheel-btn:hover { color: var(--text); background: var(--fill); }
+    .wheel-btn:active { transform: scale(0.9); background: var(--fill); }
+    .wheel-btn:focus-within { box-shadow: 0 0 0 2px var(--accent); }
+    .wheel-btn svg { width: 18px; height: 18px; pointer-events: none; }
+    .wheel-inp {
+      position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0;
+      opacity: 0; border: 0; background: transparent; color: transparent;
+      font-size: 16px; cursor: pointer; -webkit-appearance: none; appearance: none;
+    }
+    .wheel-inp::-webkit-calendar-picker-indicator { display: none; }
     .ampm {
       min-width: 48px; min-height: 36px; border-radius: 9px;
       background: var(--fill-2); color: var(--text-2); font-size: 0.8125rem; font-weight: 600;
@@ -452,29 +472,28 @@
     /* ── Summary ── */
     .summary { margin-top: 20px; padding: 16px 20px; min-height: 76px; }
     .sum-stats { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-    .break-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--sep);
+    /* Break checkbox row (Time card) */
+    .check-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .check-text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .check-why { font-size: 0.8125rem; color: var(--text-3); }
+    .check {
+      appearance: none; -webkit-appearance: none; flex-shrink: 0; margin: 0;
+      width: 26px; height: 26px; border-radius: 8px; cursor: pointer;
+      display: grid; place-items: center;
+      box-shadow: inset 0 0 0 1.5px var(--text-4); background: transparent;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease, transform 0.3s var(--spring);
     }
-    .break-text { display: flex; flex-direction: column; min-width: 0; }
-    .break-title { font-size: 0.9375rem; font-weight: 500; }
-    .break-why { font-size: 0.8125rem; color: var(--text-3); }
+    .check::after {
+      content: ''; width: 15px; height: 15px; background: var(--btn-fg);
+      -webkit-mask: var(--tick) center / contain no-repeat; mask: var(--tick) center / contain no-repeat;
+      clip-path: inset(0 100% 0 0); transition: clip-path 0.28s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .check:checked { background: var(--btn-bg); box-shadow: none; }
+    .check:checked::after { clip-path: inset(0 0 0 0); }
+    .check-row:active .check { transform: scale(0.88); }
+    .check:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    :root { --tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.4l3.2 3.1L13 4.6' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
 
-    /* iOS-style switch */
-    .switch {
-      position: relative; flex-shrink: 0; width: 51px; height: 31px; border-radius: 16px;
-      background: var(--fill); transition: background-color 0.25s ease;
-    }
-    .switch::after {
-      content: ''; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%;
-      background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.16);
-      transition: transform 0.35s var(--spring);
-    }
-    .switch[aria-checked="true"] { background: var(--green); }
-    .switch[aria-checked="true"]::after { transform: translateX(20px); }
-    .switch:active { transform: none; }
-    .switch:active::after { width: 31px; }
-    .switch[aria-checked="true"]:active::after { transform: translateX(16px); }
     .stat { display: flex; flex-direction: column; gap: 2px; }
     .stat-label { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-3); }
     .stat-value { font-size: 1.375rem; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
@@ -913,16 +932,24 @@
       <div class="row" id="clockInGroup">
         <label class="row-label" for="clockInText">Clock in</label>
         <div class="row-value clock-field">
-          <input type="text" class="time-inp clock-inp" id="clockInText" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="--:--">
+          <input type="text" class="time-inp clock-inp" id="clockInText" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="--:--">
           <button class="ampm hidden" id="clockInAmPm" aria-label="Switch AM or PM">AM</button>
+          <span class="wheel-btn" title="Pick with the wheel">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 6v4.2l2.7 1.7"/></svg>
+            <input type="time" class="wheel-inp" id="clockInWheel" tabindex="-1" aria-label="Pick the clock in time with the wheel">
+          </span>
           <input type="hidden" id="clockIn">
         </div>
       </div>
       <div class="row" id="clockOutGroup">
         <label class="row-label" for="clockOutText">Clock out</label>
         <div class="row-value clock-field">
-          <input type="text" class="time-inp clock-inp" id="clockOutText" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="--:--">
+          <input type="text" class="time-inp clock-inp" id="clockOutText" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="--:--">
           <button class="ampm hidden" id="clockOutAmPm" aria-label="Switch AM or PM">PM</button>
+          <span class="wheel-btn" title="Pick with the wheel">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 6v4.2l2.7 1.7"/></svg>
+            <input type="time" class="wheel-inp" id="clockOutWheel" tabindex="-1" aria-label="Pick the clock out time with the wheel">
+          </span>
           <input type="hidden" id="clockOut">
         </div>
       </div>
@@ -930,6 +957,13 @@
         <label class="row-label" for="totalTime">Total</label>
         <div class="row-value"><input type="text" class="time-inp" id="totalTime" autocomplete="off" spellcheck="false" inputmode="text" placeholder="8:30 or 8h 30m"></div>
       </div>
+      <label class="row check-row" id="breakRow" for="breakChk">
+        <span class="row-label check-text">
+          <span>Subtract 1h break</span>
+          <span class="check-why" id="breakWhy">Auto: on from 9 hours</span>
+        </span>
+        <span class="row-value"><input type="checkbox" class="check" id="breakChk"></span>
+      </label>
     </section>
 
     <input type="checkbox" id="byTotalChk" class="hidden" tabindex="-1" aria-hidden="true">
@@ -1591,6 +1625,7 @@ function currentTotalSecs() {
 function updateHours() {
   renderTimeFields();
   const total = currentTotalSecs();
+  renderBreak(total);
   updateDock(total !== null);
   if (total === null) {
     // Nothing to sum up yet: keep the screen quiet, show only real problems
@@ -1608,20 +1643,19 @@ function updateHours() {
       '<div class="sum-stats">' +
         '<div class="stat"><span class="stat-label">Worked</span><span class="stat-value" id="sumWorked"></span></div>' +
         '<div class="stat" style="text-align:right"><span class="stat-label">Registered</span><span class="stat-value big" id="sumReg"></span></div>' +
-      '</div>' +
-      '<div class="break-row hidden" id="breakRow">' +
-        '<span class="break-text"><span class="break-title">Subtract 1h break</span><span class="break-why" id="breakWhy"></span></span>' +
-        '<button class="switch" id="breakSwitch" role="switch" aria-checked="false" aria-labelledby="breakRow"></button>' +
       '</div>';
-    document.getElementById('breakSwitch').addEventListener('click', toggleBreak);
   }
-  const on = breakApplies(total);
   document.getElementById('sumWorked').textContent = fmtSecs(total);
   document.getElementById('sumReg').textContent = fmtSecs(calcReg(total));
-  document.getElementById('breakRow').classList.toggle('hidden', total < 32400);
-  document.getElementById('breakSwitch').setAttribute('aria-checked', String(on));
+}
+
+// The "Subtract 1h break" checkbox shows what will happen, and why
+function renderBreak(total) {
+  const chk = document.getElementById('breakChk');
+  if (!chk) return;
+  chk.checked = _breakChoice !== null ? _breakChoice : (total !== null && breakApplies(total));
   document.getElementById('breakWhy').textContent =
-    _breakChoice !== null ? 'Set by you' : (_fromTimer ? 'Off: timed with the timer' : 'On: 9 hours or more');
+    _breakChoice !== null ? 'Set by you' : (_fromTimer ? 'Auto: off for timer times' : 'Auto: on from 9 hours');
 }
 
 /* Typed clock times. The hidden #clockIn / #clockOut keep "HH:MM:SS"
@@ -1685,10 +1719,33 @@ function renderTimeFields() {
   });
 }
 
+// Typing mask: digits only, at most 4, and the colon appears by itself.
+// 9 → 9, 93 → 9:3, 930 → 9:30, 17 → 17, 174 → 17:4, 1745 → 17:45, 0930 → 09:30.
+// No colon is added at the end, so Backspace never gets stuck on it.
+function maskClock(raw, deleting) {
+  const s = (raw || '').replace(/[^\d:]/g, '');
+  const colon = s.indexOf(':');
+  let d = s.replace(/:/g, '');
+  let hLen = 2;
+  if (colon === 1 || colon === 2) hLen = colon;                    // you typed the colon yourself
+  else if (d.length && +d[0] > 2) hLen = 1;                         // 3–9 can only be a one-digit hour
+  else if (d.length >= 2 && d[0] === '2' && +d[1] > 3) hLen = 1;    // 24…29 → 2:4…
+  d = d.slice(0, hLen + 2);
+  if (d.length > hLen) return d.slice(0, hLen) + ':' + d.slice(hLen);
+  if (colon > 0 && colon === d.length && !deleting) return d + ':'; // keep a colon you just typed
+  return d;
+}
+// "13:0" (three digits) reads best as 1:30; when that can't be a time ("17:4") it's 17:40
+function settleClockText(t) {
+  const m = (t || '').match(/^(\d)(\d):(\d)$/);
+  if (!m) return t;
+  return +(m[2] + m[3]) <= 59 ? m[1] + ':' + m[2] + m[3] : t + '0';
+}
+
 function commitClock(c, fromTyping) {
   const hid = document.getElementById(c.hidden), txt = document.getElementById(c.text), ap = document.getElementById(c.ampm);
   const pmHint = ap.textContent === 'PM';
-  const v = parseClock(txt.value, pmHint);
+  const v = parseClock(settleClockText(txt.value), pmHint);
   if (v === null) { if (!fromTyping) txt.classList.add('bad'); return; }
   txt.classList.remove('bad');
   if (v !== hid.value) {
@@ -1701,7 +1758,27 @@ function commitClock(c, fromTyping) {
 function bindClockFields() {
   CLOCKS.forEach(c => {
     const txt = document.getElementById(c.text), ap = document.getElementById(c.ampm), hid = document.getElementById(c.hidden);
-    txt.addEventListener('input', () => commitClock(c, true));
+    txt.addEventListener('input', e => {
+      const raw = txt.value;
+      // In AM/PM mode a typed "a" or "p" flips the AM/PM button
+      const letter = raw.match(/[ap]/i);
+      if (letter && use12h()) {
+        const pm = letter[0].toLowerCase() === 'p';
+        ap.textContent = pm ? 'PM' : 'AM';
+        ap.dataset.pm = pm ? '1' : '0';
+      }
+      const masked = maskClock(raw, (e.inputType || '').startsWith('delete'));
+      if (masked !== raw) {
+        const caret = txt.selectionStart == null ? raw.length : txt.selectionStart;
+        const atEnd = caret >= raw.length;
+        let want = raw.slice(0, caret).replace(/\D/g, '').length, i = 0;
+        if (atEnd) i = masked.length;
+        else while (i < masked.length && want > 0) { if (/\d/.test(masked[i])) want--; i++; }
+        txt.value = masked;
+        try { txt.setSelectionRange(i, i); } catch {}
+      }
+      commitClock(c, true);
+    });
     txt.addEventListener('blur', () => commitClock(c, false));
     txt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); txt.blur(); } });
     ap.addEventListener('click', () => {
@@ -1715,6 +1792,38 @@ function bindClockFields() {
         hid.dispatchEvent(new Event('change'));
       }
     });
+
+    // Wheel: the see-through native time box opens the system picker
+    // (the spinning wheel on iPhone, the hour / minute columns on desktop)
+    const wheel = document.getElementById(c.text.replace('Text', 'Wheel'));
+    if (!wheel) return;
+    let touch = false;
+    const fromWheel = () => {
+      if (!/^\d{2}:\d{2}/.test(wheel.value)) return;
+      const v = wheel.value.slice(0, 5) + ':00';
+      txt.value = fmtClock(v);                 // also if the box still has focus
+      txt.classList.remove('bad');
+      if (v === hid.value) return;
+      hid.value = v;
+      hid.dispatchEvent(new Event('change'));
+      renderTimeFields();
+    };
+    const prime = () => {
+      // Open on the time already chosen; otherwise 9:00 to clock in, now to clock out
+      const d = new Date();
+      wheel.value = hid.value ? hid.value.slice(0, 5)
+        : (c.defPM ? pad2(d.getHours()) + ':' + pad2(d.getMinutes()) : '09:00');
+    };
+    wheel.addEventListener('pointerdown', e => { touch = e.pointerType !== 'mouse'; prime(); });
+    wheel.addEventListener('click', () => {
+      if (touch) return;                       // a tap opens the wheel by itself
+      if (!hid.value) prime();
+      try { wheel.showPicker(); } catch { wheel.focus(); }
+    });
+    wheel.addEventListener('input', fromWheel);
+    wheel.addEventListener('change', fromWheel);
+    // iPhone: pressing Done without turning the wheel keeps the time it showed
+    wheel.addEventListener('blur', () => { if (touch && !hid.value) fromWheel(); });
   });
 }
 
@@ -1748,21 +1857,20 @@ let _extraHours     = 0;
 
 function pad2(n) { return String(n).padStart(2,'0'); }
 
-// Break rule: 9h or more registers 1h less. It skips times measured by
-// the timer, and the switch under the summary can turn it on or off by hand.
+// Break rule: the "Subtract 1h break" checkbox takes 1 hour off. Left alone it
+// ticks itself for typed days of 9h or more and stays off for timer times;
+// once you tick or untick it, your choice wins for any number of hours.
 let _fromTimer   = false;   // the current times came from the timer
 let _breakChoice = null;    // null = automatic, true / false = set by hand
 function breakApplies(totalSecs) {
-  if (totalSecs < 32400) return false;
-  return _breakChoice !== null ? _breakChoice : !_fromTimer;
+  if (_breakChoice !== null) return _breakChoice && totalSecs > 3600;
+  return totalSecs >= 32400 && !_fromTimer;
 }
 function calcReg(totalSecs) {
   return breakApplies(totalSecs) ? totalSecs - 3600 : totalSecs;
 }
-function toggleBreak() {
-  const total = currentTotalSecs();
-  if (total === null) return;
-  _breakChoice = !breakApplies(total);
+function setBreakChoice(on) {
+  _breakChoice = !!on;
   saveDraft();
   updateHours();
 }
@@ -1995,7 +2103,7 @@ function showStopPreview() {
   html += row('Clock in',  fmtClockFull(ci));
   html += row('Clock out', fmtClockFull(co));
   html += row('Worked',    fmtSecs(totalSecs));
-  html += row('Break',     hasBreak ? '−1h' : (totalSecs >= 32400 ? 'None (timer)' : 'None'));
+  html += row('Break',     hasBreak ? '−1h' : (totalSecs >= 32400 && _breakChoice === null ? 'None (timer)' : 'None'));
   html += row('Registered', fmtSecs(reg), 'total');
   html += '</div>';
 
@@ -2453,6 +2561,95 @@ const TabLens = {
   }
 };
 
+/* Small timer <-> big ring, Apple style. A critically damped spring (no
+ * bounce) drives a 0…1 progress. It chases a goal that itself glides to the
+ * target, so the motion eases in gently, peaks, then settles softly: an
+ * S-curve that never jerks at the start or stops hard. The small ring flies out of
+ * its spot and grows into the big ring while the card makes room; closing
+ * runs the same path back into the small ring. Tapping again half-way
+ * re-targets from where it is, keeping its speed. */
+const TimerMorph = {
+  p: 0, v: 0, goal: 0, target: 0, raf: 0, last: 0, g: null, e: null,
+  els() {
+    if (this.e) return this.e;
+    const card = document.getElementById('timerCard');
+    return (this.e = {
+      full:   document.getElementById('timerFull'),
+      inner:  card.querySelector('.timer-full-inner'),
+      ring:   card.querySelector('.timer-full .ring-wrap'),
+      center: card.querySelector('.timer-full .ring-center'),
+      mini:   card.querySelector('.mini-ring'),
+      text:   card.querySelector('.tc-text'),
+      label:  card.querySelector('.tc-label'),
+      chev:   card.querySelector('.tc-chev')
+    });
+  },
+  // Where the big ring sits when open, and where the small ring is
+  measure() {
+    const e = this.els();
+    const keep = e.ring.style.transform;
+    e.ring.style.transform = 'none';
+    const r = e.ring.getBoundingClientRect(), m = e.mini.getBoundingClientRect();
+    e.ring.style.transform = keep;
+    const ok = r.width > 0 && m.width > 0;
+    this.g = {
+      H:  e.inner.offsetHeight || 232,
+      dx: ok ? (m.left + m.width / 2) - (r.left + r.width / 2) : 0,
+      dy: ok ? (m.top + m.height / 2) - (r.top + r.height / 2) : -120,
+      s0: ok ? (m.width * 16 / 40) / (r.width * 96 / 220) : 0.16   // match the two rings' radii
+    };
+  },
+  set(on, animate) {
+    this.target = on ? 1 : 0;
+    this.measure();
+    if (!animate || reduceMotion()) {
+      cancelAnimationFrame(this.raf); this.raf = 0;
+      this.p = this.goal = this.target; this.v = 0; this.rest(); return;
+    }
+    if (!this.raf) {
+      this.render();
+      this.last = performance.now();
+      this.raf = requestAnimationFrame(t => this.step(t));
+    }
+  },
+  step(t) {
+    const dt = Math.min(0.034, (t - this.last) / 1000); this.last = t;
+    const w = 15;                                            // ≈ 0.5 s to settle, fastest at ~0.13 s
+    for (let n = 0; n < 4; n++) {
+      const h = dt / 4;
+      this.goal += (this.target - this.goal) * (1 - Math.exp(-w * h));
+      this.v += (-w * w * (this.p - this.goal) - 2 * w * this.v) * h;   // damping ratio 1
+      this.p += this.v * h;
+    }
+    if (Math.abs(this.v) < 0.01 && Math.abs(this.p - this.target) < 0.001 && Math.abs(this.goal - this.target) < 0.001) {
+      this.p = this.goal = this.target; this.v = 0; this.raf = 0; this.rest(); return;
+    }
+    this.render();
+    this.raf = requestAnimationFrame(tt => this.step(tt));
+  },
+  render() {
+    const e = this.els(), g = this.g, p = this.p;
+    const q = Math.max(0, Math.min(1, p));
+    const ease = (a, b) => { const x = Math.max(0, Math.min(1, (q - a) / (b - a))); return x * x * (3 - 2 * x); };
+    const s = g.s0 + (1 - g.s0) * p;
+    e.full.style.height = (g.H * q).toFixed(2) + 'px';
+    e.ring.style.transform = 'translate(' + (g.dx * (1 - p)).toFixed(2) + 'px,' + (g.dy * (1 - p)).toFixed(2) + 'px) scale(' + s.toFixed(4) + ')';
+    e.ring.style.visibility = q > 0.002 ? 'visible' : 'hidden';
+    // The big ring takes over from the small one while they still overlap, so you see one ring travel
+    e.ring.style.opacity   = ease(0, 0.06).toFixed(3);
+    e.center.style.opacity = ease(0.45, 0.9).toFixed(3);   // the numbers arrive once the ring is big enough
+    e.mini.style.opacity   = (1 - ease(0, 0.06)).toFixed(3);
+    e.text.style.opacity   = (1 - ease(0, 0.3)).toFixed(3);
+    e.label.style.opacity  = ease(0.35, 0.8).toFixed(3);
+    e.chev.style.transform = 'rotate(' + (180 * q).toFixed(1) + 'deg)';
+  },
+  // At rest, hand back to the stylesheet so the open card can follow layout changes
+  rest() {
+    const e = this.els();
+    [e.full, e.ring, e.center, e.mini, e.text, e.label, e.chev].forEach(el => el.removeAttribute('style'));
+  }
+};
+
 let _tabIndex = 0;   // Log is open at start
 function showView(name) {
   if (!VIEWS[name]) return;
@@ -2669,9 +2866,9 @@ function showHelp() {
   showModal(
     'How it works',
     '1. Pick your angel and the project.\n' +
-    '2. Start the timer when you begin, stop it when you finish. Or type your clock-in and clock-out times, or a total.\n' +
+    '2. Start the timer when you begin, stop it when you finish. Or type your clock-in and clock-out times (1745 becomes 17:45), tap the clock button for the wheel, or use a total.\n' +
     '3. Press Send to Google Form. The form opens pre-filled; press Submit there.\n\n' +
-    'Typed times of 9 hours or more register 1 hour less for the break. Timer times don\'t, and the switch under the summary changes it.\n' +
+    '"Subtract 1h break" in the Time card takes 1 hour off. It ticks itself for typed days of 9 hours or more and stays off for timer times. Tap it to choose yourself.\n' +
     'Progress shows your month: green days are logged, red are missed workdays.',
     [{ label: 'Got it', action: closeModal }]
   );
@@ -2986,6 +3183,7 @@ document.addEventListener('DOMContentLoaded', () => {
     _totalChk.dispatchEvent(new Event('change'));
   };
   document.getElementById('timeModeBtn').addEventListener('click', () => setMode(!_totalChk.checked));
+  document.getElementById('breakChk').addEventListener('change', e => setBreakChoice(e.target.checked));
 
   // Clock fields + 24h / AM-PM preference
   bindClockFields();
@@ -3016,14 +3214,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Small timer bar <-> big ring
   const tToggle = document.getElementById('timerToggle');
-  const setExpanded = on => {
+  const setExpanded = (on, animate) => {
     _timerCard.classList.toggle('expanded', on);
     tToggle.setAttribute('aria-expanded', String(on));
     tToggle.title = on ? 'Make the timer small' : 'Show the big timer';
     localStorage.setItem('hvnTimerExpanded', on ? '1' : '');
+    TimerMorph.set(on, animate);
   };
-  setExpanded(localStorage.getItem('hvnTimerExpanded') === '1');
-  tToggle.addEventListener('click', () => setExpanded(!_timerCard.classList.contains('expanded')));
+  setExpanded(localStorage.getItem('hvnTimerExpanded') === '1', false);
+  tToggle.addEventListener('click', () => setExpanded(!_timerCard.classList.contains('expanded'), true));
   document.getElementById('prevMonthBtn').addEventListener('click', () => {
     _selectedDay = null;
     _progMonth--; if (_progMonth < 1) { _progMonth = 12; _progYear--; } renderProgress();
