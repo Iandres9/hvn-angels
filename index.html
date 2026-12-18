@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>HVN Angels</title>
+  <title>Heaven Angels Helper</title>
   <meta name="theme-color" content="#161616">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -254,6 +254,16 @@
       letter-spacing: -0.035em;
     }
     @media (min-width: 700px) { .logo { font-size: 2.75rem; } }
+    /* Log view: the name in two lines, two tones. "Heaven Angels" stays the same in
+       every language; only the grey word underneath is translated. The language
+       switch and ? sit beside the grey word, so line 1 gets the full width. */
+    .logo-l1, .logo-l2 { display: block; }
+    .logo-l1 { white-space: nowrap; }
+    .logo-l2 { color: var(--text-3); }
+    .header.brand { position: relative; }
+    .header.brand > div:first-child { flex: 1; min-width: 0; }
+    .header.brand .header-right { position: absolute; right: 4px; bottom: 0; }
+    @media (max-width: 359px) { .header.brand .logo { font-size: 1.875rem; } .header.brand .logo-l2 { font-size: 0.85em; } }
     .header-right { display: flex; gap: 6px; align-items: center; }
     /* EN | RU switch: a tiny segmented control with a sliding thumb */
     .lang-pill {
@@ -870,10 +880,10 @@
 <div class="app">
 
   <!-- HEADER -->
-  <header class="header">
+  <header class="header brand" id="appHeader">
     <div>
       <div class="eyebrow" id="todayLbl"></div>
-      <h1 class="logo" id="viewTitle">HVN Angels</h1>
+      <h1 class="logo" id="viewTitle"><span class="logo-l1">Heaven Angels</span><span class="logo-l2">Helper</span></h1>
     </div>
     <div class="header-right">
       <div class="lang-pill" id="langPill" role="group" aria-label="Language" data-i18n-attr="aria-label">
@@ -1247,6 +1257,16 @@ function setLang(l) {
   translateStatic();
   refreshLangText();
 }
+// Big title: the app's name on the Log view (two lines), the tab's name elsewhere
+function renderTitle() {
+  const t = document.getElementById('viewTitle'), brand = _view === 'log';
+  document.getElementById('appHeader').classList.toggle('brand', brand);
+  if (!brand) { t.textContent = tr(VIEWS[_view].title); return; }
+  const l1 = document.createElement('span'), l2 = document.createElement('span');
+  l1.className = 'logo-l1'; l1.textContent = 'Heaven Angels';
+  l2.className = 'logo-l2'; l2.textContent = tr('Helper');
+  t.replaceChildren(l1, l2);
+}
 function renderToday() {
   document.getElementById('todayLbl').textContent =
     new Date().toLocaleDateString(lang(), { weekday: 'long', day: 'numeric', month: 'long' });
@@ -1254,7 +1274,7 @@ function renderToday() {
 // Everything the code writes, written again in the new language
 function refreshLangText() {
   renderToday();
-  document.getElementById('viewTitle').textContent = tr(VIEWS[_view].title);
+  renderTitle();
   _hDisp.innerHTML = '';                       // the summary rebuilds its labels
   applyTimeMode();
   renderTimerText();
@@ -2707,7 +2727,7 @@ function fmtHM(s) {
  * VIEWS (tab bar)
  * ================================================================ */
 const VIEWS = {
-  log:      { el: 'mainForm',     title: 'HVN Angels', tab: 'tabLog' },
+  log:      { el: 'mainForm',     title: 'Heaven Angels Helper', tab: 'tabLog' },
   progress: { el: 'progressView', title: 'Progress',   tab: 'progressBtn' },
   settings: { el: 'settingsView', title: 'Settings',   tab: 'tabSettings' }
 };
@@ -2858,7 +2878,7 @@ function showView(name) {
   });
   TabLens.set(idx, !first);
   _tabIndex = idx;
-  document.getElementById('viewTitle').textContent = tr(VIEWS[name].title);
+  renderTitle();
   updateDock();
   if (name === 'progress') { _selectedDay = null; renderProgress(); }
   window.scrollTo({ top: 0 });
@@ -3510,7 +3530,7 @@ function showTeamModal() {
     }).catch(() => showToast(tr('Select the link and copy it.')));
     document.getElementById('_invCopy').addEventListener('click', copy);
     if (navigator.share) btn(tr('Send invite link'), 'mbtn-primary', () => {
-      navigator.share({ title: 'HVN Angels', text: tr('Open this to get the HVN names in the Angels app:'), url: Team.invite() }).catch(() => {});
+      navigator.share({ title: 'Heaven Angels Helper', text: tr('Open this to get the HVN names in the Angels app:'), url: Team.invite() }).catch(() => {});
     });
     else btn(tr('Copy invite link'), 'mbtn-primary', copy);
     btn(tr('Stop sharing'), 'mbtn-secondary', () => {
@@ -3588,6 +3608,7 @@ let angelDD, projectDD;
 
 document.addEventListener('DOMContentLoaded', () => {
   translateStatic();
+  renderTitle();
   document.querySelectorAll('.lang-opt').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
   document.querySelectorAll('.lang-row').forEach(r => r.addEventListener('click', () => setLang(r.dataset.lang)));
 
