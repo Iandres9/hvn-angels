@@ -764,6 +764,8 @@
       background: var(--code-bg); border-radius: 10px; padding: 10px 64px 10px 10px;
       font-size: 0.6875rem; max-height: 90px; overflow: auto; white-space: pre-wrap; word-break: break-all;
     }
+    .muted-note { color: var(--text-3); font-size: 0.8125rem; }
+    .paste-inp { background: var(--fill); border-radius: 10px; padding: 10px 12px; margin-top: 6px; font-size: 16px; }
     .copy-btn { position: absolute; top: 6px; right: 6px; background: var(--fill); border-radius: 8px; padding: 4px 10px; font-size: 0.75rem; }
     .sum-rows { text-align: left; font-size: 1rem; }
     .sum-row { display: flex; justify-content: space-between; gap: 24px; padding: 8px 0; }
@@ -1003,6 +1005,10 @@
         <span class="row-label"><span class="set-icon" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>Update Angel and Project lists</span>
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg>
       </button>
+      <button class="row set-row" id="teamBtn">
+        <span class="row-label"><span class="set-icon" style="background:#ff9f0a"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4 1.7 4.5 4.3"/></svg></span><span id="teamBtnLabel">Share names with your team</span></span>
+        <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg>
+      </button>
     </section>
     <p class="footnote" id="listsInfo"></p>
 
@@ -1165,37 +1171,52 @@ function listsScript() {
 }
 const _UPDATE_CMD = listsScript();
 
-function applyListsFromHash() {
-  if (!location.hash.startsWith('#lists=')) return false;
-  let data = null;
-  try { data = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch {}
-  history.replaceState(null, '', location.pathname + location.search);
-  const ok = a => Array.isArray(a) && a.length >= 2 && a.length <= 500 &&
+// Names that come from outside (the form bookmark, a team file) must look like name lists
+function validNames(a) {
+  return Array.isArray(a) && a.length >= 2 && a.length <= 500 &&
     a.every(x => typeof x === 'string' && x.length > 0 && x.length <= 200);
-  if (!data || !ok(data.angels) || !ok(data.projects)) {
-    showToast('Those lists didn\'t look right. Nothing changed.');
-    return false;
-  }
-  ANGELS = data.angels; PROJECTS = data.projects;
+}
+function listsUpdatedAt() {
+  try { return (JSON.parse(localStorage.getItem('hvnListsMeta') || 'null') || {}).updatedAt || 0; } catch { return 0; }
+}
+// Put new names in place, keep the chosen project if it still exists, then sync
+function useLists(angels, projects, updatedAt) {
+  ANGELS = angels; PROJECTS = projects;
   localStorage.setItem('hvnAngels', JSON.stringify(ANGELS));
   localStorage.setItem('hvnProjects', JSON.stringify(PROJECTS));
-  localStorage.setItem('hvnListsMeta', JSON.stringify({ updatedAt: Date.now() }));
+  localStorage.setItem('hvnListsMeta', JSON.stringify({ updatedAt: updatedAt || Date.now() }));
   const keepP = projectDD && projectDD.getValue();
   refreshDropdowns();
   if (keepP && PROJECTS.includes(keepP)) projectDD.setValue(keepP);
   renderListsInfo();
   Sync.soon();
+}
+
+function applyListsFromHash() {
+  if (!location.hash.startsWith('#lists=')) return false;
+  let data = null;
+  try { data = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch {}
+  history.replaceState(null, '', location.pathname + location.search);
+  if (!data || !validNames(data.angels) || !validNames(data.projects)) {
+    showToast('Those lists didn\'t look right. Nothing changed.');
+    return false;
+  }
+  useLists(data.angels, data.projects, Date.now());
   showToast('Names updated: ' + ANGELS.length + ' angels, ' + PROJECTS.length + ' projects.' +
-    (Sync.connected() ? ' Syncing to your other devices.' : ''));
+    (Team.role() === 'admin' ? ' Sharing them with your team.' : Sync.connected() ? ' Syncing to your other devices.' : ''));
   return true;
 }
 
 function renderListsInfo() {
   const el = document.getElementById('listsInfo');
   if (!el) return;
-  el.textContent = ANGELS.length
+  const role = Team.role();
+  el.textContent = (ANGELS.length
     ? ANGELS.length + ' angels and ' + PROJECTS.length + ' projects loaded.'
-    : 'No names loaded yet. Import HVN_names.json, or use the bookmark below.';
+    : 'No names loaded yet. Import HVN_names.json, or use the bookmark below.') +
+    (role === 'admin' ? ' Your team gets them too.' : role === 'member' ? ' They come from your team link and update by themselves.' : '');
+  const lbl = document.getElementById('teamBtnLabel');
+  if (lbl) lbl.textContent = role === 'member' ? 'Team names' : 'Share names with your team';
 }
 
 function showUpdateListsModal() {
@@ -2993,19 +3014,32 @@ const Sync = {
     return { data: JSON.parse(await r.text()), rev: meta.rev || null };
   },
 
-  async _upload(data, rev) {
+  async _upload(data, rev, path) {
+    const mode = path ? 'overwrite' : rev ? { '.tag': 'update', update: rev } : 'add';
     const r = await fetch('https://content.dropboxapi.com/2/files/upload', {
       method: 'POST',
       headers: {
         Authorization: 'Bearer ' + await this._token(),
         'Content-Type': 'application/octet-stream',
-        'Dropbox-API-Arg': JSON.stringify({ path: DBX_FILE, mode: rev ? { '.tag': 'update', update: rev } : 'add', mute: true })
+        'Dropbox-API-Arg': JSON.stringify({ path: path || DBX_FILE, mode, mute: true })
       },
       body: new TextEncoder().encode(JSON.stringify(data))
     });
     if (r.status === 409) return false;                               // someone else wrote first
     if (!r.ok) throw new Error('Upload failed (' + r.status + ')');
     return true;
+  },
+
+  // A JSON call to the Dropbox API; returns { status, body }
+  async _api(endpoint, args) {
+    const r = await fetch('https://api.dropboxapi.com/2/' + endpoint, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + await this._token(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(args)
+    });
+    const text = await r.text();
+    let body = null; try { body = JSON.parse(text); } catch { body = { error_summary: text }; }
+    return { status: r.status, body };
   },
 
   _busy: null,
@@ -3018,6 +3052,7 @@ const Sync = {
         for (let attempt = 0; attempt < 4; attempt++) {
           const { data, rev } = await this._download();
           const merged = mergeData(localSnapshot(), data);
+          await Team.publishIfNeeded(merged);                         // team admin: share new names
           applySnapshot(merged);
           if (await this._upload(merged, rev)) {
             this._setState({ syncing: false, lastSync: Date.now(), lastError: null });
@@ -3064,7 +3099,8 @@ function localSnapshot() {
     logs, deleted,
     lists: (ANGELS.length && PROJECTS.length)
       ? { angels: ANGELS, projects: PROJECTS, updatedAt: (meta && meta.updatedAt) || 0 }
-      : null
+      : null,
+    team: Team.synced()
   };
 }
 
@@ -3084,10 +3120,11 @@ function mergeData(local, remote) {
   });
   const ll = local.lists, rl = remote.lists;
   const lists = !ll ? rl : !rl ? ll : ((ll.updatedAt || 0) > (rl.updatedAt || 0) ? ll : rl);
-  return { app: 'HVN Angels', version: 5, logs, deleted: [...deleted], lists, updatedAt: Date.now() };
+  return { app: 'HVN Angels', version: 5, logs, deleted: [...deleted], lists, team: Team.merge(local.team, remote.team), updatedAt: Date.now() };
 }
 
 function applySnapshot(s) {
+  Team.adopt(s.team);
   Object.keys(s.logs).forEach(k => localStorage.setItem(k, JSON.stringify(s.logs[k])));
   localStorage.setItem(DBX_TOMB, JSON.stringify(s.deleted || []));
   if (s.lists && Array.isArray(s.lists.angels) && Array.isArray(s.lists.projects)) {
@@ -3122,6 +3159,284 @@ function renderSyncStatus() {
 }
 
 /* ================================================================
+ * TEAM NAMES
+ * One person keeps the Angel and Project names up to date (the team
+ * admin) and everyone else follows them. The admin's app writes the
+ * names to team-names.json in the admin's Dropbox app folder and makes
+ * a Dropbox share link to that one file. Colleagues open an invite link
+ * once (#team=<share link>); their app then reads the file whenever it
+ * opens and takes the names when they are newer. The names never go
+ * into this public page: only people who get the invite link can read
+ * them. A colleague's own entries still sync to their own Dropbox.
+ * ================================================================ */
+const TEAM_FILE = '/team-names.json';
+const TEAM_KEY  = 'hvnTeam';   // { role: 'admin' | 'member' | null, link, setAt, publishedAt, checked }
+
+const Team = {
+  get() { try { return JSON.parse(localStorage.getItem(TEAM_KEY) || 'null') || {}; } catch { return {}; } },
+  put(t) { localStorage.setItem(TEAM_KEY, JSON.stringify(t)); renderListsInfo(); },
+  role() { const t = this.get(); return t.link ? t.role || null : null; },
+
+  // The part that travels in the synced Dropbox file, so all of one person's devices agree
+  synced() { const t = this.get(); return t.setAt ? { role: t.role || null, link: t.link || null, setAt: t.setAt, publishedAt: t.publishedAt || 0 } : null; },
+  merge(a, b) {
+    if (!a) return b || null;
+    if (!b) return a;
+    if ((a.setAt || 0) !== (b.setAt || 0)) return (a.setAt || 0) > (b.setAt || 0) ? a : b;
+    return (a.publishedAt || 0) >= (b.publishedAt || 0) ? a : b;
+  },
+  adopt(t) {
+    if (!t) return;
+    const cur = this.get();
+    if ((t.setAt || 0) < (cur.setAt || 0)) return;
+    if ((t.setAt || 0) === (cur.setAt || 0) && (t.publishedAt || 0) <= (cur.publishedAt || 0)) return;
+    this.put(Object.assign({}, cur, t));
+  },
+
+  file(lists) {
+    return { app: 'HVN Angels team names', version: 1, angels: lists.angels, projects: lists.projects, updatedAt: lists.updatedAt || Date.now() };
+  },
+
+  // Admin: during a sync, write the names to the team file when they changed since the last share
+  async publishIfNeeded(merged) {
+    const t = merged.team;
+    if (!t || t.role !== 'admin' || !t.link || !merged.lists) return;
+    if ((merged.lists.updatedAt || 0) <= (t.publishedAt || 0)) return;
+    try {
+      await Sync._upload(this.file(merged.lists), null, TEAM_FILE);
+      merged.team = Object.assign({}, t, { publishedAt: merged.lists.updatedAt });
+    } catch (e) { console.warn('Team names not shared yet:', e); }
+  },
+
+  // Admin: write the file and get a share link to it. Returns { link } or { needsScope: true }
+  async createInvite() {
+    const lists = { angels: ANGELS, projects: PROJECTS, updatedAt: listsUpdatedAt() || Date.now() };
+    await Sync._upload(this.file(lists), null, TEAM_FILE);
+    let link = null;
+    const r = await Sync._api('sharing/create_shared_link_with_settings', { path: TEAM_FILE });
+    const sum = (r.body && r.body.error_summary) || '';
+    if (r.status === 200) link = r.body.url;
+    else if (/missing_scope/.test(sum)) return { needsScope: true };
+    else if (/shared_link_already_exists/.test(sum)) {
+      const ex = r.body.error && r.body.error.shared_link_already_exists;
+      link = ex && ex.url;
+      if (!link) {
+        const l = await Sync._api('sharing/list_shared_links', { path: TEAM_FILE, direct_only: true });
+        link = l.status === 200 && l.body.links && l.body.links[0] && l.body.links[0].url;
+      }
+    }
+    if (!link) throw new Error('Dropbox didn\'t make the link (' + (sum || r.status) + ').');
+    this.becomeAdmin(link, lists.updatedAt);
+    return { link };
+  },
+  becomeAdmin(link, publishedAt) {
+    this.put({ role: 'admin', link: this.cleanLink(link) || link, setAt: Date.now(), publishedAt: publishedAt || 0 });
+    Sync.soon();
+  },
+  async stopSharing() {
+    const t = this.get();
+    if (t.role === 'admin' && t.link && Sync.connected()) {
+      Sync._api('sharing/revoke_shared_link', { url: t.link + (t.link.includes('?') ? '&' : '?') + 'dl=0' }).catch(() => {});
+    }
+    this.put({ role: null, link: null, setAt: Date.now() });
+    Sync.soon();
+  },
+
+  // Readable invite: the share link goes after #team= as it is (a fragment never reaches any server)
+  invite() { const t = this.get(); return t.link ? APP_HOME + '#team=' + t.link : ''; },
+
+  // Only Dropbox share links are accepted
+  cleanLink(v) {
+    try {
+      const u = new URL(String(v || '').trim());
+      if (u.protocol !== 'https:' || !/(^|\.)dropbox\.com$|^dl\.dropboxusercontent\.com$/.test(u.hostname)) return null;
+      u.searchParams.delete('dl'); u.searchParams.delete('raw');   // one spelling per link
+      return u.toString();
+    } catch { return null; }
+  },
+  rawUrl(link) {
+    const u = new URL(link);
+    u.hostname = 'dl.dropboxusercontent.com';
+    u.searchParams.delete('dl'); u.searchParams.delete('raw');
+    return u.toString();
+  },
+
+  // Member: read the team file (straight from the link; through the Dropbox API as a fallback)
+  async read(link) {
+    try {
+      const r = await fetch(this.rawUrl(link), { cache: 'no-store' });
+      if (r.ok) return await r.json();
+    } catch {}
+    if (Sync.connected()) {
+      const r = await fetch('https://content.dropboxapi.com/2/sharing/get_shared_link_file', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + await Sync._token(), 'Dropbox-API-Arg': JSON.stringify({ url: link }) }
+      });
+      if (r.ok) return JSON.parse(await r.text());
+    }
+    return null;
+  },
+
+  // Member: take newer names from the team. Quiet unless asked (force) or names changed.
+  // Every app start checks; coming back to an open app checks at most every 5 minutes.
+  _checking: null,
+  async check(force, onStart) {
+    const t = this.get();
+    if (t.role !== 'member' || !t.link || !navigator.onLine) return false;
+    if (!force && !onStart && Date.now() - (t.checked || 0) < 5 * 60 * 1000) return false;
+    if (this._checking) return this._checking;
+    this._checking = (async () => {
+      let data = null;
+      try { data = await this.read(t.link); } catch {}
+      if (!data || !validNames(data.angels) || !validNames(data.projects)) {
+        if (force) showToast('Couldn\'t read the team names right now. Try again later.');
+        return false;
+      }
+      this.put(Object.assign(this.get(), { checked: Date.now() }));
+      const newer = (data.updatedAt || 0) > listsUpdatedAt() || !ANGELS.length;
+      const same = JSON.stringify(data.angels) === JSON.stringify(ANGELS) && JSON.stringify(data.projects) === JSON.stringify(PROJECTS);
+      if (newer && !same) {
+        useLists(data.angels, data.projects, data.updatedAt || Date.now());
+        showToast('Team names updated: ' + ANGELS.length + ' angels, ' + PROJECTS.length + ' projects.');
+        return true;
+      }
+      if (force) showToast('Your names are up to date.');
+      return false;
+    })();
+    try { return await this._checking; } finally { this._checking = null; }
+  },
+
+  // Opening an invite link: follow that team from now on
+  fromHash() {
+    if (!location.hash.startsWith('#team=')) return false;
+    let link = null;
+    const raw = location.hash.slice(6);
+    try { link = this.cleanLink(/^https?%3A/i.test(raw) ? decodeURIComponent(raw) : raw); } catch {}
+    history.replaceState(null, '', location.pathname + location.search);
+    if (!link) { showToast('That invite link didn\'t look right.'); return false; }
+    const t = this.get();
+    if (t.role === 'admin' && this.cleanLink(t.link) === link) { showToast('This is your own team link. Send it to your colleagues.'); return false; }
+    this.put({ role: 'member', link, setAt: Date.now(), checked: 0 });
+    Sync.soon();
+    this.check(true).then(got => {
+      if (got || ANGELS.length) showToast('You joined your team\'s names: ' + ANGELS.length + ' angels, ' + PROJECTS.length + ' projects. They update by themselves.');
+    });
+    return true;
+  }
+};
+
+function showTeamModal() {
+  _onDismiss = null;
+  _mBtns.innerHTML = '';
+  const t = Team.get(), role = Team.role();
+  const btn = (label, cls, fn) => {
+    const b = document.createElement('button');
+    b.className = 'mbtn ' + cls; b.textContent = label;
+    b.addEventListener('click', fn); _mBtns.appendChild(b); return b;
+  };
+
+  if (role === 'member') {
+    _mTitle.textContent = 'Team names';
+    _mMsg.innerHTML = '<div class="steps"><p>This app gets its Angel and Project names from your team\'s link. ' +
+      'When the names change, they update here by themselves the next time you open the app.</p>' +
+      (t.checked ? '<p class="muted-note">Last checked ' + escHtml(new Date(t.checked).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) + '.</p>' : '') + '</div>';
+    btn('Check now', 'mbtn-primary', () => { closeModal(); Team.check(true); });
+    btn('Stop using team names', 'mbtn-secondary', () => {
+      Team.put({ role: null, link: null, setAt: Date.now() }); Sync.soon(); closeModal();
+      showToast('Stopped. Your names stay as they are.');
+    });
+    btn('Done', 'mbtn-secondary', closeModal);
+    openOverlay(); return;
+  }
+
+  if (role === 'admin') {
+    _mTitle.textContent = 'Share names with your team';
+    _mMsg.innerHTML = '<div class="steps">' +
+      '<p>Send this invite link to your colleagues by WhatsApp or email. They open it once on each phone or computer. ' +
+      'After that, every time you update the names with the bookmark, they get them by themselves.</p>' +
+      '<div class="code-wrap"><pre id="_inv"></pre><button id="_invCopy" class="copy-btn">Copy</button></div>' +
+      '<p class="muted-note">Anyone with this link can read the names, so send it only to the team. Their own hours stay in their own app.</p>' +
+      '</div>';
+    document.getElementById('_inv').textContent = Team.invite();
+    const copy = () => navigator.clipboard.writeText(Team.invite()).then(() => {
+      const b = document.getElementById('_invCopy'); if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); }
+      showToast('Invite link copied.');
+    }).catch(() => showToast('Select the link and copy it.'));
+    document.getElementById('_invCopy').addEventListener('click', copy);
+    if (navigator.share) btn('Send invite link', 'mbtn-primary', () => {
+      navigator.share({ title: 'HVN Angels', text: 'Open this to get the HVN names in the Angels app:', url: Team.invite() }).catch(() => {});
+    });
+    else btn('Copy invite link', 'mbtn-primary', copy);
+    btn('Stop sharing', 'mbtn-secondary', () => {
+      showModal('Stop sharing names?', 'The invite link stops working. Colleagues keep the names they have, but they won\'t get new ones.', [
+        { label: 'Stop sharing', kind: 'danger', action: () => { closeModal(); Team.stopSharing(); showToast('Sharing stopped.'); } },
+        { label: 'Cancel', action: showTeamModal }
+      ]);
+    });
+    btn('Done', 'mbtn-secondary', closeModal);
+    openOverlay(); return;
+  }
+
+  _mTitle.textContent = 'Share names with your team';
+  if (!Sync.connected()) {
+    _mMsg.textContent = 'The names are shared from a file in your Dropbox, so connect Dropbox first (Settings › Sync).\n\n' +
+      'Got an invite link from a colleague instead? Just open it on this device.';
+    btn('Connect Dropbox', 'mbtn-primary', () => { closeModal(); Sync.connect(); });
+    btn('Cancel', 'mbtn-secondary', closeModal);
+    openOverlay(); return;
+  }
+  if (!ANGELS.length || !PROJECTS.length) {
+    _mMsg.textContent = 'Load the names first (Update Angel and Project lists), then come back here.';
+    btn('OK', 'mbtn-primary', closeModal);
+    openOverlay(); return;
+  }
+  _mMsg.innerHTML = '<div class="steps"><p>Become the person who keeps everyone\'s names up to date. ' +
+    'You get an invite link for your colleagues. They open it once, and from then on every name update you make reaches their app.</p>' +
+    '<p class="muted-note">The names are saved in your Dropbox (Apps › your app › team-names.json). Anyone with the link can read them; they never go on the public website.</p></div>';
+  const go = btn('Create invite link', 'mbtn-primary', async () => {
+    go.disabled = true; go.textContent = 'Creating…';
+    try {
+      const res = await Team.createInvite();
+      if (res.needsScope) showTeamScopeHelp(); else showTeamModal();
+    } catch (e) {
+      go.disabled = false; go.textContent = 'Create invite link';
+      showToast(e.message || 'Something went wrong. Try again.');
+    }
+  });
+  btn('Cancel', 'mbtn-secondary', closeModal);
+  openOverlay();
+}
+
+// Dropbox needs one more permission before the app can make share links
+function showTeamScopeHelp() {
+  _onDismiss = null;
+  _mTitle.textContent = 'One Dropbox setting first';
+  _mBtns.innerHTML = '';
+  _mMsg.innerHTML = '<div class="steps">' +
+    '<p><strong>1.</strong> Open the <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener">Dropbox App Console</a>, choose your app, open <strong>Permissions</strong>, tick <strong>sharing.write</strong> and press <strong>Submit</strong>.</p>' +
+    '<p><strong>2.</strong> Here in Settings, press <strong>Disconnect Dropbox</strong>, then <strong>Connect Dropbox</strong> again.</p>' +
+    '<p><strong>3.</strong> Come back to Share names with your team.</p>' +
+    '<details><summary>Or make the link yourself</summary>' +
+      '<p>On dropbox.com open Apps › your app, share <strong>team-names.json</strong>, copy the link and paste it here:</p>' +
+      '<input type="url" class="text-inp paste-inp" id="_teamPaste" placeholder="https://www.dropbox.com/scl/fi/…" autocomplete="off">' +
+    '</details></div>';
+  const done = document.createElement('button');
+  done.className = 'mbtn mbtn-primary'; done.textContent = 'OK';
+  done.addEventListener('click', () => {
+    const v = document.getElementById('_teamPaste').value;
+    if (v.trim()) {
+      const link = Team.cleanLink(v);
+      if (!link) { showToast('That isn\'t a Dropbox link.'); return; }
+      Team.becomeAdmin(link, listsUpdatedAt());
+      showTeamModal(); return;
+    }
+    closeModal();
+  });
+  _mBtns.appendChild(done);
+  openOverlay();
+}
+
+/* ================================================================
  * INIT
  * ================================================================ */
 let angelDD, projectDD;
@@ -3147,10 +3462,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // Init dropdowns
   refreshDropdowns();
   applyListsFromHash();
+  Team.fromHash();
   renderListsInfo();
   restoreDraft();
   restoreTimer();
-  window.addEventListener('hashchange', applyListsFromHash);
+  window.addEventListener('hashchange', () => { applyListsFromHash(); Team.fromHash(); });
   updateHours();
 
   ['description', 'dateField', 'clockIn', 'clockOut', 'totalTime'].forEach(id => {
@@ -3187,6 +3503,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('exportBtn').addEventListener('click', showExportModal);
   document.getElementById('helpBtn').addEventListener('click', showHelp);
   document.getElementById('syncBtn').addEventListener('click', showUpdateListsModal);
+  document.getElementById('teamBtn').addEventListener('click', showTeamModal);
   document.querySelectorAll('.tab').forEach(t => {
     t.addEventListener('click', () => showView(t.dataset.view));
     t.addEventListener('animationend', () => t.classList.remove('bounce'));
@@ -3274,8 +3591,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
   });
   updateDbxRows();
-  Sync.finishConnect().then(() => { updateDbxRows(); return Sync.sync(); });
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Sync.sync(); });
+  Sync.finishConnect().then(() => { updateDbxRows(); return Sync.sync(); }).then(() => Team.check(false, true));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { Sync.sync(); Team.check(); } });
   window.addEventListener('online', () => Sync.sync());
 });
 </script>
