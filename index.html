@@ -2561,15 +2561,15 @@ const TabLens = {
   }
 };
 
-/* Small timer <-> big ring, Apple style. A critically damped spring (no
- * bounce) drives a 0…1 progress. It chases a goal that itself glides to the
- * target, so the motion eases in gently, peaks, then settles softly: an
- * S-curve that never jerks at the start or stops hard. The small ring flies out of
+/* Small timer <-> big ring, Apple style. A spring with no visible bounce
+ * drives a 0…1 progress. Starting from rest it picks up speed over the first
+ * frames (no jerk), then glides to a soft stop: about 0.3 s to open, a bit
+ * less to close, the way iOS opens and closes things. The small ring flies out of
  * its spot and grows into the big ring while the card makes room; closing
  * runs the same path back into the small ring. Tapping again half-way
  * re-targets from where it is, keeping its speed. */
 const TimerMorph = {
-  p: 0, v: 0, goal: 0, target: 0, raf: 0, last: 0, g: null, e: null,
+  p: 0, v: 0, target: 0, raf: 0, last: 0, g: null, e: null,
   els() {
     if (this.e) return this.e;
     const card = document.getElementById('timerCard');
@@ -2604,7 +2604,7 @@ const TimerMorph = {
     this.measure();
     if (!animate || reduceMotion()) {
       cancelAnimationFrame(this.raf); this.raf = 0;
-      this.p = this.goal = this.target; this.v = 0; this.rest(); return;
+      this.p = this.target; this.v = 0; this.rest(); return;
     }
     if (!this.raf) {
       this.render();
@@ -2614,15 +2614,17 @@ const TimerMorph = {
   },
   step(t) {
     const dt = Math.min(0.034, (t - this.last) / 1000); this.last = t;
-    const w = 15;                                            // ≈ 0.5 s to settle, fastest at ~0.13 s
+    // Opening: response 0.3 s, damping 0.92 (overshoot under 0.1%, so no bounce you can see).
+    // Closing: response 0.26 s, damping 1, a touch quicker, like iOS dismissals.
+    const opening = this.target === 1;
+    const w = 2 * Math.PI / (opening ? 0.3 : 0.26), z = opening ? 0.92 : 1;
     for (let n = 0; n < 4; n++) {
       const h = dt / 4;
-      this.goal += (this.target - this.goal) * (1 - Math.exp(-w * h));
-      this.v += (-w * w * (this.p - this.goal) - 2 * w * this.v) * h;   // damping ratio 1
+      this.v += (-w * w * (this.p - this.target) - 2 * z * w * this.v) * h;
       this.p += this.v * h;
     }
-    if (Math.abs(this.v) < 0.01 && Math.abs(this.p - this.target) < 0.001 && Math.abs(this.goal - this.target) < 0.001) {
-      this.p = this.goal = this.target; this.v = 0; this.raf = 0; this.rest(); return;
+    if (Math.abs(this.v) < 0.02 && Math.abs(this.p - this.target) < 0.002) {
+      this.p = this.target; this.v = 0; this.raf = 0; this.rest(); return;
     }
     this.render();
     this.raf = requestAnimationFrame(tt => this.step(tt));
@@ -2637,10 +2639,10 @@ const TimerMorph = {
     e.ring.style.visibility = q > 0.002 ? 'visible' : 'hidden';
     // The big ring takes over from the small one while they still overlap, so you see one ring travel
     e.ring.style.opacity   = ease(0, 0.06).toFixed(3);
-    e.center.style.opacity = ease(0.45, 0.9).toFixed(3);   // the numbers arrive once the ring is big enough
+    e.center.style.opacity = ease(0.3, 0.7).toFixed(3);    // the numbers arrive once the ring is big enough
     e.mini.style.opacity   = (1 - ease(0, 0.06)).toFixed(3);
     e.text.style.opacity   = (1 - ease(0, 0.3)).toFixed(3);
-    e.label.style.opacity  = ease(0.35, 0.8).toFixed(3);
+    e.label.style.opacity  = ease(0.25, 0.6).toFixed(3);
     e.chev.style.transform = 'rotate(' + (180 * q).toFixed(1) + 'deg)';
   },
   // At rest, hand back to the stylesheet so the open card can follow layout changes
