@@ -876,7 +876,7 @@
       <h1 class="logo" id="viewTitle">HVN Angels</h1>
     </div>
     <div class="header-right">
-      <div class="lang-pill" id="langPill" role="group" aria-label="Language">
+      <div class="lang-pill" id="langPill" role="group" aria-label="Language" data-i18n-attr="aria-label">
         <span class="lang-thumb" aria-hidden="true"></span>
         <button class="lang-opt" id="langA" aria-pressed="true">EN</button>
         <button class="lang-opt" id="langB" aria-pressed="false">RU</button>
@@ -3615,7 +3615,8 @@ document.addEventListener('DOMContentLoaded', () => {
   restoreDraft();
   restoreTimer();
   window.addEventListener('hashchange', () => { applyListsFromHash(); Team.fromHash(); });
-  updateHours();
+  applyTimeMode();      // also writes the "Use total hours" link in the saved language
+  renderTimerText();    // and the timer's "Timer · Goal 8h" words
 
   ['description', 'dateField', 'clockIn', 'clockOut', 'totalTime'].forEach(id => {
     const el = document.getElementById(id);
