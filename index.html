@@ -1780,6 +1780,21 @@ function bindClockFields() {
       commitClock(c, true);
     });
     txt.addEventListener('blur', () => commitClock(c, false));
+    // Tapping into the box puts the cursor right after the hour (15|:00), ready to fix it.
+    // Only on the tap that focuses it: a second tap still places the cursor where you touch.
+    let placeOnFocus = false;
+    const afterHour = () => {
+      const i = txt.value.indexOf(':');
+      if (i > 0 && document.activeElement === txt) { try { txt.setSelectionRange(i, i); } catch {} }
+    };
+    txt.addEventListener('pointerdown', () => { placeOnFocus = document.activeElement !== txt; });
+    txt.addEventListener('focus', () => { if (placeOnFocus) setTimeout(afterHour, 0); });
+    txt.addEventListener('click', () => {
+      if (!placeOnFocus) return;
+      placeOnFocus = false;
+      afterHour();
+      requestAnimationFrame(afterHour);           // iPhone sets its own cursor late; win after it
+    });
     txt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); txt.blur(); } });
     ap.addEventListener('click', () => {
       const toPM = ap.textContent !== 'PM';
