@@ -254,7 +254,32 @@
       letter-spacing: -0.035em;
     }
     @media (min-width: 700px) { .logo { font-size: 2.75rem; } }
-    .header-right { display: flex; gap: 8px; }
+    .header-right { display: flex; gap: 6px; align-items: center; }
+    /* EN | RU switch: a tiny segmented control with a sliding thumb */
+    .lang-pill {
+      position: relative; display: grid; grid-template-columns: 1fr 1fr;
+      padding: 2px; border-radius: 16px; background: var(--fill-2);
+    }
+    .lang-thumb {
+      position: absolute; top: 2px; bottom: 2px; left: 2px; width: calc(50% - 2px);
+      border-radius: 14px; background: var(--seg-thumb); box-shadow: var(--seg-shadow);
+      transition: transform 0.45s cubic-bezier(0.34, 1.32, 0.64, 1);
+    }
+    .lang-pill.second .lang-thumb { transform: translateX(100%); }
+    .lang-opt {
+      position: relative; z-index: 1; min-width: 38px; height: 30px; padding: 0 8px; border-radius: 14px;
+      font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; color: var(--text-3);
+      transition: color 0.25s ease;
+    }
+    .lang-opt[aria-pressed="true"] { color: var(--text); }
+    .lang-opt:active { transform: none; }
+    .lang-row { min-height: 48px; }
+    .lang-check {
+      width: 18px; height: 18px; flex-shrink: 0; background: var(--accent);
+      -webkit-mask: var(--tick) center / contain no-repeat; mask: var(--tick) center / contain no-repeat;
+      opacity: 0; transform: scale(0.6); transition: opacity 0.2s ease, transform 0.3s var(--spring);
+    }
+    .lang-row[aria-checked="true"] .lang-check { opacity: 1; transform: none; }
     .icon-btn.glass { background: transparent; border-color: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
     .icon-btn {
       width: 44px; height: 44px; border-radius: 50%;
@@ -668,7 +693,7 @@
 
     /* ── Settings ── */
     .set-row { width: 100%; text-align: left; justify-content: space-between; cursor: pointer; }
-    .set-row .row-label { display: flex; align-items: center; gap: 12px; }
+    .set-row .row-label { display: flex; align-items: center; gap: 12px; flex-shrink: 1; min-width: 0; }
     .set-icon {
       width: 30px; height: 30px; border-radius: 8px; flex-shrink: 0;
       display: inline-flex; align-items: center; justify-content: center; color: #fff;
@@ -851,7 +876,12 @@
       <h1 class="logo" id="viewTitle">HVN Angels</h1>
     </div>
     <div class="header-right">
-      <button class="icon-btn glass" id="helpBtn" aria-label="Help" title="Help">
+      <div class="lang-pill" id="langPill" role="group" aria-label="Language">
+        <span class="lang-thumb" aria-hidden="true"></span>
+        <button class="lang-opt" id="langA" aria-pressed="true">EN</button>
+        <button class="lang-opt" id="langB" aria-pressed="false">RU</button>
+      </div>
+      <button class="icon-btn glass" id="helpBtn" aria-label="Help" title="Help" data-i18n-attr="aria-label title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><circle cx="12" cy="18" r="0.6" fill="currentColor"/></svg>
       </button>
     </div>
@@ -861,7 +891,7 @@
   <main id="mainForm" class="view">
 
     <!-- Timer -->
-    <section class="card glass timer-card" id="timerCard" aria-label="Timer">
+    <section class="card glass timer-card" id="timerCard" aria-label="Timer" data-i18n-attr="aria-label">
       <div class="timer-row">
         <button class="timer-toggle" id="timerToggle" aria-expanded="false" aria-controls="timerFull" title="Show the big timer">
           <svg class="mini-ring" viewBox="0 0 40 40" aria-hidden="true">
@@ -873,17 +903,17 @@
             <span class="tc-time" id="timerElapsedMini">Timer</span>
             <span class="tc-sub" id="timerSubMini">Goal 8h</span>
           </span>
-          <span class="tc-label">Timer</span>
+          <span class="tc-label" data-i18n>Timer</span>
           <svg class="tc-chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
         </button>
         <button class="timer-main" id="timerLaunchBtn">
           <svg viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z"/></svg>
-          Start
+          <span data-i18n>Start</span>
         </button>
         <div id="timerBar" class="hidden" style="display:contents">
           <button class="stop-btn" id="stopBtn">
             <svg viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="3" width="10" height="10" rx="2"/></svg>
-            Stop
+            <span data-i18n>Stop</span>
           </button>
         </div>
       </div>
@@ -905,63 +935,63 @@
     </section>
 
     <!-- Who and what -->
-    <div class="group-label">Work</div>
+    <div class="group-label" data-i18n>Work</div>
     <section class="card glass list">
       <div class="row">
-        <label class="row-label" for="angelInput">Angel</label>
+        <label class="row-label" for="angelInput" data-i18n>Angel</label>
         <div class="row-value" id="angelWrap"></div>
       </div>
       <div class="row">
-        <label class="row-label" for="projectInput">Project</label>
+        <label class="row-label" for="projectInput" data-i18n>Project</label>
         <div class="row-value" id="projectWrap"></div>
       </div>
       <div class="row">
-        <label class="sr-only" for="description">What did you work on?</label>
-        <input type="text" class="text-inp" id="description" placeholder="What did you work on?" autocomplete="off">
+        <label class="sr-only" for="description" data-i18n>What did you work on?</label>
+        <input type="text" class="text-inp" id="description" placeholder="What did you work on?" data-i18n-attr="placeholder" autocomplete="off">
       </div>
     </section>
 
     <!-- When -->
     <div class="group-label group-label-row">
-      <span>Time</span>
+      <span data-i18n>Time</span>
       <button class="label-link" id="timeModeBtn">Use total hours</button>
     </div>
     <section class="card glass list">
       <div class="row">
-        <label class="row-label" for="dateField">Date</label>
+        <label class="row-label" for="dateField" data-i18n>Date</label>
         <div class="row-value"><input type="date" class="time-inp" id="dateField"></div>
       </div>
       <div class="row" id="clockInGroup">
-        <label class="row-label" for="clockInText">Clock in</label>
+        <label class="row-label" for="clockInText" data-i18n>Clock in</label>
         <div class="row-value clock-field">
           <input type="text" class="time-inp clock-inp" id="clockInText" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="--:--">
-          <button class="ampm hidden" id="clockInAmPm" aria-label="Switch AM or PM">AM</button>
-          <span class="wheel-btn" title="Pick with the wheel">
+          <button class="ampm hidden" id="clockInAmPm" aria-label="Switch AM or PM" data-i18n-attr="aria-label">AM</button>
+          <span class="wheel-btn" title="Pick with the wheel" data-i18n-attr="title">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 6v4.2l2.7 1.7"/></svg>
-            <input type="time" class="wheel-inp" id="clockInWheel" tabindex="-1" aria-label="Pick the clock in time with the wheel">
+            <input type="time" class="wheel-inp" id="clockInWheel" tabindex="-1" aria-label="Pick the clock in time with the wheel" data-i18n-attr="aria-label">
           </span>
           <input type="hidden" id="clockIn">
         </div>
       </div>
       <div class="row" id="clockOutGroup">
-        <label class="row-label" for="clockOutText">Clock out</label>
+        <label class="row-label" for="clockOutText" data-i18n>Clock out</label>
         <div class="row-value clock-field">
           <input type="text" class="time-inp clock-inp" id="clockOutText" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" placeholder="--:--">
-          <button class="ampm hidden" id="clockOutAmPm" aria-label="Switch AM or PM">PM</button>
-          <span class="wheel-btn" title="Pick with the wheel">
+          <button class="ampm hidden" id="clockOutAmPm" aria-label="Switch AM or PM" data-i18n-attr="aria-label">PM</button>
+          <span class="wheel-btn" title="Pick with the wheel" data-i18n-attr="title">
             <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7.25"/><path d="M10 6v4.2l2.7 1.7"/></svg>
-            <input type="time" class="wheel-inp" id="clockOutWheel" tabindex="-1" aria-label="Pick the clock out time with the wheel">
+            <input type="time" class="wheel-inp" id="clockOutWheel" tabindex="-1" aria-label="Pick the clock out time with the wheel" data-i18n-attr="aria-label">
           </span>
           <input type="hidden" id="clockOut">
         </div>
       </div>
       <div class="row hidden" id="totalGroup">
-        <label class="row-label" for="totalTime">Total</label>
-        <div class="row-value"><input type="text" class="time-inp" id="totalTime" autocomplete="off" spellcheck="false" inputmode="text" placeholder="8:30 or 8h 30m"></div>
+        <label class="row-label" for="totalTime" data-i18n>Total</label>
+        <div class="row-value"><input type="text" class="time-inp" id="totalTime" autocomplete="off" spellcheck="false" inputmode="text" placeholder="8:30 or 8h 30m" data-i18n-attr="placeholder"></div>
       </div>
       <label class="row check-row" id="breakRow" for="breakChk">
         <span class="row-label check-text">
-          <span>Subtract 1h break</span>
+          <span data-i18n>Subtract 1h break</span>
           <span class="check-why" id="breakWhy">Auto: on from 9 hours</span>
         </span>
         <span class="row-value"><input type="checkbox" class="check" id="breakChk"></span>
@@ -977,11 +1007,11 @@
   <!-- ============ PROGRESS ============ -->
   <main id="progressView" class="view" style="display:none">
     <div class="prog-header">
-      <button class="prog-nav-btn" id="prevMonthBtn" aria-label="Previous month">
+      <button class="prog-nav-btn" id="prevMonthBtn" aria-label="Previous month" data-i18n-attr="aria-label">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3 5 8l5 5"/></svg>
       </button>
       <span class="prog-month-lbl" id="progMonthLbl"></span>
-      <button class="prog-nav-btn" id="nextMonthBtn" aria-label="Next month">
+      <button class="prog-nav-btn" id="nextMonthBtn" aria-label="Next month" data-i18n-attr="aria-label">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 3 5 5-5 5"/></svg>
       </button>
     </div>
@@ -989,20 +1019,20 @@
     <section class="card glass cal-card" id="progCalendar"></section>
     <section class="card glass day-card" id="progDayView" style="display:none"></section>
     <div id="progMonthDetail">
-      <div class="group-label">Projects this month</div>
+      <div class="group-label" data-i18n>Projects this month</div>
       <section class="card glass breakdown" id="progTable"></section>
     </div>
     <div style="margin-top:16px">
-      <button class="secondary-btn" id="exportMonthBtn">Download month log (.txt)</button>
+      <button class="secondary-btn" id="exportMonthBtn" data-i18n>Download month log (.txt)</button>
     </div>
   </main>
 
   <!-- ============ SETTINGS ============ -->
   <main id="settingsView" class="view" style="display:none">
-    <div class="group-label">Lists</div>
+    <div class="group-label" data-i18n>Lists</div>
     <section class="card glass list">
       <button class="row set-row" id="syncBtn">
-        <span class="row-label"><span class="set-icon" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span>Update Angel and Project lists</span>
+        <span class="row-label"><span class="set-icon" style="background:#0a84ff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></span><span data-i18n>Update Angel and Project lists</span></span>
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg>
       </button>
       <button class="row set-row" id="teamBtn">
@@ -1012,60 +1042,69 @@
     </section>
     <p class="footnote" id="listsInfo"></p>
 
-    <div class="group-label">Appearance</div>
+    <div class="group-label" data-i18n>Language</div>
+    <section class="card glass list" id="langList" role="radiogroup" aria-label="Language" data-i18n-attr="aria-label">
+      <button class="row set-row lang-row" role="radio" data-lang="en"><span class="row-label">English</span><span class="lang-check" aria-hidden="true"></span></button>
+      <button class="row set-row lang-row" role="radio" data-lang="ru"><span class="row-label">Русский</span><span class="lang-check" aria-hidden="true"></span></button>
+      <button class="row set-row lang-row" role="radio" data-lang="nl"><span class="row-label">Nederlands</span><span class="lang-check" aria-hidden="true"></span></button>
+      <button class="row set-row lang-row" role="radio" data-lang="es"><span class="row-label">Español</span><span class="lang-check" aria-hidden="true"></span></button>
+    </section>
+    <p class="footnote" data-i18n>The switch at the top of the Log shows your last two languages.</p>
+
+    <div class="group-label" data-i18n>Appearance</div>
     <section class="card glass">
-      <div class="theme-pick" id="themePick" role="radiogroup" aria-label="Appearance">
-        <button class="theme-opt" role="radio" aria-checked="false" data-theme-opt="light"><span class="tp-art tp-light"><i></i><i></i><b></b></span><span class="tp-name"><span class="tp-check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Light</span></button>
-        <button class="theme-opt" role="radio" aria-checked="false" data-theme-opt="dark"><span class="tp-art tp-dark"><i></i><i></i><b></b></span><span class="tp-name"><span class="tp-check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Dark</span></button>
-        <button class="theme-opt" role="radio" aria-checked="false" data-theme-opt="auto"><span class="tp-art tp-auto"><span class="tp-art tp-light" style="box-shadow:none;border-radius:0"><i></i><i></i><b></b></span><i></i><i></i><b></b></span><span class="tp-name"><span class="tp-check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span>Auto</span></button>
+      <div class="theme-pick" id="themePick" role="radiogroup" aria-label="Appearance" data-i18n-attr="aria-label">
+        <button class="theme-opt" role="radio" aria-checked="false" data-theme-opt="light"><span class="tp-art tp-light"><i></i><i></i><b></b></span><span class="tp-name"><span class="tp-check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span><span data-i18n>Light</span></span></button>
+        <button class="theme-opt" role="radio" aria-checked="false" data-theme-opt="dark"><span class="tp-art tp-dark"><i></i><i></i><b></b></span><span class="tp-name"><span class="tp-check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span><span data-i18n>Dark</span></span></button>
+        <button class="theme-opt" role="radio" aria-checked="false" data-theme-opt="auto"><span class="tp-art tp-auto"><span class="tp-art tp-light" style="box-shadow:none;border-radius:0"><i></i><i></i><b></b></span><i></i><i></i><b></b></span><span class="tp-name"><span class="tp-check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2.5 6.2 2.3 2.3 4.7-5"/></svg></span><span data-i18n>Auto</span></span></button>
       </div>
     </section>
-    <p class="footnote">Auto follows your phone or computer: light by day, dark at night.</p>
+    <p class="footnote" data-i18n>Auto follows your phone or computer: light by day, dark at night.</p>
 
-    <div class="group-label">Time format</div>
+    <div class="group-label" data-i18n>Time format</div>
     <section class="card glass list">
       <div class="row">
-        <span class="row-label">Clock times</span>
+        <span class="row-label" data-i18n>Clock times</span>
         <div class="row-value">
-          <div class="segmented seg-small" id="fmtSeg" role="group" aria-label="Clock time format">
+          <div class="segmented seg-small" id="fmtSeg" role="group" aria-label="Clock time format" data-i18n-attr="aria-label">
             <span class="seg-thumb" aria-hidden="true"></span>
-            <button class="seg-btn" id="fmt24" aria-pressed="true">24-hour</button>
+            <button class="seg-btn" id="fmt24" aria-pressed="true" data-i18n>24-hour</button>
             <button class="seg-btn" id="fmt12" aria-pressed="false">AM / PM</button>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="group-label">Your data</div>
+    <div class="group-label" data-i18n>Your data</div>
     <section class="card glass list">
       <button class="row set-row" id="backupBtn">
-        <span class="row-label"><span class="set-icon" style="background:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span>Download backup</span>
+        <span class="row-label"><span class="set-icon" style="background:#30d158"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v3h16v-3"/></svg></span><span data-i18n>Download backup</span></span>
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg>
       </button>
       <button class="row set-row" id="importBtn">
-        <span class="row-label"><span class="set-icon" style="background:#5e5ce6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M4 17v3h16v-3"/></svg></span>Import backup</span>
+        <span class="row-label"><span class="set-icon" style="background:#5e5ce6"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M4 17v3h16v-3"/></svg></span><span data-i18n>Import backup</span></span>
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg>
       </button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
     </section>
-    <p class="footnote">Backups are a JSON file with every entry.</p>
+    <p class="footnote" data-i18n>Backups are a JSON file with every entry.</p>
 
-    <div class="group-label">Sync</div>
+    <div class="group-label" data-i18n>Sync</div>
     <section class="card glass list">
       <button class="row set-row" id="dbxBtn">
         <span class="row-label"><span class="set-icon" style="background:#0061fe"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3 2 6.2l5 3.2 5-3.2L7 3zm10 0-5 3.2 5 3.2 5-3.2L17 3zM2 12.6l5 3.2 5-3.2-5-3.2-5 3.2zm15-3.2-5 3.2 5 3.2 5-3.2-5-3.2zM7 17l5 3.2 5-3.2-5-3.2L7 17z"/></svg></span><span id="dbxBtnLabel">Connect Dropbox</span></span>
         <svg class="chev" viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg>
       </button>
       <button class="row set-row hidden" id="dbxOffBtn">
-        <span class="row-label danger-text">Disconnect Dropbox</span>
+        <span class="row-label danger-text" data-i18n>Disconnect Dropbox</span>
       </button>
     </section>
-    <p class="footnote"><span id="syncStatus"></span><br>Stored in Dropbox › Apps › your app › hvn-angels.json. Syncs on open and after each send or delete.</p>
+    <p class="footnote"><span id="syncStatus"></span><br><span data-i18n>Stored in Dropbox › Apps › your app › hvn-angels.json. Syncs on open and after each send or delete.</span></p>
 
     <div class="group-label">&nbsp;</div>
     <section class="card glass list">
       <button class="row set-row" id="clearDataBtn">
-        <span class="row-label danger-text">Clear all data…</span>
+        <span class="row-label danger-text" data-i18n>Clear all data…</span>
       </button>
     </section>
   </main>
@@ -1075,20 +1114,20 @@
 <!-- DOCK: main action + tabs -->
 <div class="dock">
   <div class="dock-inner">
-    <button class="primary-btn" id="exportBtn">Send to Google Form</button>
-    <nav class="tabbar glass" role="tablist" aria-label="Sections">
+    <button class="primary-btn" id="exportBtn" data-i18n>Send to Google Form</button>
+    <nav class="tabbar glass" role="tablist" aria-label="Sections" data-i18n-attr="aria-label">
       <span class="tab-thumb" id="tabThumb" aria-hidden="true"></span>
       <button class="tab" role="tab" id="tabLog" aria-selected="true" data-view="log">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>
-        Log
+        <span data-i18n>Log</span>
       </button>
       <button class="tab" role="tab" id="progressBtn" aria-selected="false" data-view="progress">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
-        Progress
+        <span data-i18n>Progress</span>
       </button>
       <button class="tab" role="tab" id="tabSettings" aria-selected="false" data-view="settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
-        Settings
+        <span data-i18n>Settings</span>
       </button>
     </nav>
   </div>
@@ -1106,6 +1145,9 @@
 
 <!-- TOAST -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Russian, Dutch and Spanish texts -->
+<script src="i18n.js?v=1"></script>
 
 <script>
 /* ================================================================
@@ -1129,6 +1171,101 @@ const FORM_CONFIG = {
     duration:    'entry.2014432853',  // time field — split into _hour/_minute/_second
   }
 };
+/* ================================================================
+ * LANGUAGES
+ * The English text lives in the code. i18n.js holds Russian, Dutch and
+ * Spanish, keyed by that English text. tr('English', { n: 3 }) gives the
+ * text in the chosen language with {n} filled in; a value that is an
+ * object picks the plural form for n (one / few / many / other).
+ * ================================================================ */
+const LANGS = { en: 'English', ru: 'Русский', nl: 'Nederlands', es: 'Español' };
+const LANG_KEY = 'hvnLang', LANG_PREV_KEY = 'hvnLangPrev';
+function deviceLang() {
+  const list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+  return list.map(x => String(x).slice(0, 2).toLowerCase()).find(x => LANGS[x]) || 'en';
+}
+function lang() { const v = localStorage.getItem(LANG_KEY); return LANGS[v] ? v : deviceLang(); }
+function tr(en, vars) {
+  const L = lang(), dict = window.I18N || {};
+  let v = (dict[L] && dict[L][en]) || (dict.en && dict.en[en]) || en;
+  if (typeof v === 'object') {
+    let form = 'other';
+    try { form = new Intl.PluralRules(L).select(vars && vars.n != null ? vars.n : 0); } catch {}
+    v = v[form] || v.other;
+  }
+  return vars ? v.replace(/\{(\w+)\}/g, (m, k) => (vars[k] != null ? vars[k] : m)) : v;
+}
+function cap(str) { return str ? str.charAt(0).toLocaleUpperCase(lang()) + str.slice(1) : str; }
+// Duration units: 8h 30m · 8u 30m · 8 ч 30 мин
+function units() { return { en: ['h', 'm', 's'], es: ['h', 'm', 's'], nl: ['u', 'm', 's'], ru: [' ч', ' мин', ' с'] }[lang()]; }
+function monthYear(y, m) {
+  return cap(new Date(y, m - 1, 1).toLocaleString(lang(), { month: 'long' })) + ' ' + y;
+}
+
+// Texts written in the page itself: data-i18n (the text) and data-i18n-attr (attributes)
+function translateStatic() {
+  document.documentElement.lang = lang();
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    if (!el.dataset.i18n) el.dataset.i18n = el.textContent.trim();
+    el.textContent = tr(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-attr]').forEach(el => {
+    el._i18n = el._i18n || {};
+    el.dataset.i18nAttr.split(' ').forEach(a => {
+      if (!(a in el._i18n)) el._i18n[a] = el.getAttribute(a) || '';
+      el.setAttribute(a, tr(el._i18n[a]));
+    });
+  });
+  renderLangUI();
+}
+// The switch at the top shows two languages: the one in use and the last other one (EN and RU at first)
+function langPair() {
+  const cur = lang(), order = Object.keys(LANGS);
+  let other = localStorage.getItem(LANG_PREV_KEY);
+  if (!LANGS[other] || other === cur) other = cur === 'en' ? 'ru' : 'en';
+  return [cur, other].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+}
+function renderLangUI() {
+  const cur = lang(), pair = langPair();
+  const pill = document.getElementById('langPill');
+  if (pill) {
+    ['langA', 'langB'].forEach((id, i) => {
+      const b = document.getElementById(id);
+      b.textContent = pair[i].toUpperCase();
+      b.dataset.lang = pair[i];
+      b.setAttribute('aria-pressed', String(pair[i] === cur));
+      b.setAttribute('aria-label', LANGS[pair[i]]);
+    });
+    pill.classList.toggle('second', pair[1] === cur);
+  }
+  document.querySelectorAll('.lang-row').forEach(r => r.setAttribute('aria-checked', String(r.dataset.lang === cur)));
+}
+function setLang(l) {
+  if (!LANGS[l] || l === lang()) return;
+  localStorage.setItem(LANG_PREV_KEY, lang());
+  localStorage.setItem(LANG_KEY, l);
+  translateStatic();
+  refreshLangText();
+}
+function renderToday() {
+  document.getElementById('todayLbl').textContent =
+    new Date().toLocaleDateString(lang(), { weekday: 'long', day: 'numeric', month: 'long' });
+}
+// Everything the code writes, written again in the new language
+function refreshLangText() {
+  renderToday();
+  document.getElementById('viewTitle').textContent = tr(VIEWS[_view].title);
+  _hDisp.innerHTML = '';                       // the summary rebuilds its labels
+  applyTimeMode();
+  renderTimerText();
+  document.getElementById('timerToggle').title = tr(_timerCard.classList.contains('expanded') ? 'Make the timer small' : 'Show the big timer');
+  if (angelDD) angelDD.relabel();
+  if (projectDD) projectDD.relabel();
+  renderListsInfo();
+  renderSyncStatus();
+  renderProgress();
+}
+
 
 /* ================================================================
  * DATA
@@ -1157,6 +1294,8 @@ const APP_HOME = location.protocol === 'https:'
   ? location.origin + location.pathname
   : 'https://iandres9.github.io/hvn-angels/';
 
+// A JS string literal that survives inside a bookmark (non-ASCII as \u escapes)
+function jsLit(str) { return JSON.stringify(str).replace(/[\u0080-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
 function listsScript() {
   return "(function(){var o={angels:[],projects:[]};" +
     "function s(a){if(!Array.isArray(a))return;a.forEach(function(x){" +
@@ -1165,11 +1304,10 @@ function listsScript() {
     "if(v.length>=2){var t=x[1].toLowerCase();" +
     "if(/\\u0430\\u043d\\u0433\\u0435\\u043b|angel/.test(t))o.angels=v;" +
     "if(/\\u043f\\u0440\\u043e\\u0435\\u043a\\u0442|project/.test(t))o.projects=v;}}s(x);});}" +
-    "try{s(FB_PUBLIC_LOAD_DATA_);}catch(e){alert('Open the HVN Google Form first, then use this again.');return;}" +
-    "if(!o.angels.length||!o.projects.length){alert('Could not find the Angel and Project lists on this page.');return;}" +
+    "try{s(FB_PUBLIC_LOAD_DATA_);}catch(e){alert(" + jsLit(tr('Open the HVN Google Form first, then use this again.')) + ");return;}" +
+    "if(!o.angels.length||!o.projects.length){alert(" + jsLit(tr('Could not find the Angel and Project lists on this page.')) + ");return;}" +
     "window.open(" + JSON.stringify(APP_HOME) + "+'\\x23lists='+encodeURIComponent(JSON.stringify(o)),'_blank');})();";
 }
-const _UPDATE_CMD = listsScript();
 
 // Names that come from outside (the form bookmark, a team file) must look like name lists
 function validNames(a) {
@@ -1198,12 +1336,12 @@ function applyListsFromHash() {
   try { data = JSON.parse(decodeURIComponent(location.hash.slice(7))); } catch {}
   history.replaceState(null, '', location.pathname + location.search);
   if (!data || !validNames(data.angels) || !validNames(data.projects)) {
-    showToast('Those lists didn\'t look right. Nothing changed.');
+    showToast(tr('Those lists didn\'t look right. Nothing changed.'));
     return false;
   }
   useLists(data.angels, data.projects, Date.now());
-  showToast('Names updated: ' + ANGELS.length + ' angels, ' + PROJECTS.length + ' projects.' +
-    (Team.role() === 'admin' ? ' Sharing them with your team.' : Sync.connected() ? ' Syncing to your other devices.' : ''));
+  showToast(tr('Names updated: {a} angels, {p} projects.', { a: ANGELS.length, p: PROJECTS.length }) +
+    (Team.role() === 'admin' ? ' ' + tr('Sharing them with your team.') : Sync.connected() ? ' ' + tr('Syncing to your other devices.') : ''));
   return true;
 }
 
@@ -1212,44 +1350,44 @@ function renderListsInfo() {
   if (!el) return;
   const role = Team.role();
   el.textContent = (ANGELS.length
-    ? ANGELS.length + ' angels and ' + PROJECTS.length + ' projects loaded.'
-    : 'No names loaded yet. Import HVN_names.json, or use the bookmark below.') +
-    (role === 'admin' ? ' Your team gets them too.' : role === 'member' ? ' They come from your team link and update by themselves.' : '');
+    ? tr('{a} angels and {p} projects loaded.', { a: ANGELS.length, p: PROJECTS.length })
+    : tr('No names loaded yet. Import HVN_names.json, or use the bookmark below.')) +
+    (role === 'admin' ? ' ' + tr('Your team gets them too.') : role === 'member' ? ' ' + tr('They come from your team link and update by themselves.') : '');
   const lbl = document.getElementById('teamBtnLabel');
-  if (lbl) lbl.textContent = role === 'member' ? 'Team names' : 'Share names with your team';
+  if (lbl) lbl.textContent = role === 'member' ? tr('Team names') : tr('Share names with your team');
 }
 
 function showUpdateListsModal() {
   _onDismiss = null;
-  _mTitle.textContent = 'Update names from the form';
+  const cmd = listsScript();
+  _mTitle.textContent = tr('Update names from the form');
   _mBtns.innerHTML = '';
   _mMsg.innerHTML =
     '<div class="steps">' +
-      '<p>Set up once, on a desktop browser:</p>' +
-      '<p><strong>1.</strong> Drag this button to your bookmarks bar. Press Ctrl+Shift+B if the bar is hidden.</p>' +
-      '<p class="bm-wrap"><a class="bm-btn" id="_bm" href="javascript:' + escAttr(_UPDATE_CMD) + '">HVN names</a></p>' +
-      '<p><strong>2.</strong> Whenever names change, <a id="_formLink" target="_blank" rel="noopener">open the Google Form</a> and click the bookmark. ' +
-        'The app opens with the new lists and syncs them to your phone.</p>' +
-      '<details><summary>Bookmark not working?</summary>' +
-        '<p>On the Google Form, press F12, open the Console tab, paste this and press Enter:</p>' +
-        '<div class="code-wrap"><pre id="_ucmd"></pre><button id="_ucopy" class="copy-btn">Copy</button></div>' +
+      '<p>' + tr('Set up once, on a desktop browser:') + '</p>' +
+      '<p><strong>1.</strong> ' + tr('Drag this button to your bookmarks bar. Press Ctrl+Shift+B if the bar is hidden.') + '</p>' +
+      '<p class="bm-wrap"><a class="bm-btn" id="_bm" href="javascript:' + escAttr(cmd) + '">HVN names</a></p>' +
+      '<p><strong>2.</strong> ' + tr('Whenever names change, <a id="_formLink" target="_blank" rel="noopener">open the Google Form</a> and click the bookmark. The app opens with the new lists and syncs them to your phone.') + '</p>' +
+      '<details><summary>' + tr('Bookmark not working?') + '</summary>' +
+        '<p>' + tr('On the Google Form, press F12, open the Console tab, paste this and press Enter:') + '</p>' +
+        '<div class="code-wrap"><pre id="_ucmd"></pre><button id="_ucopy" class="copy-btn">' + tr('Copy') + '</button></div>' +
       '</details>' +
     '</div>';
   document.getElementById('_formLink').href = FORM_CONFIG.url;
-  document.getElementById('_ucmd').textContent = _UPDATE_CMD;
+  document.getElementById('_ucmd').textContent = cmd;
   document.getElementById('_bm').addEventListener('click', e => {
     e.preventDefault();
-    showToast('Drag it to the bookmarks bar, then click it on the Google Form.');
+    showToast(tr('Drag it to the bookmarks bar, then click it on the Google Form.'));
   });
-  const copyCmd = () => navigator.clipboard.writeText(_UPDATE_CMD).then(() => {
+  const copyCmd = () => navigator.clipboard.writeText(cmd).then(() => {
     const b = document.getElementById('_ucopy');
-    if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); }
+    if (b) { b.textContent = tr('Copied'); setTimeout(() => { b.textContent = tr('Copy'); }, 2000); }
   });
   document.getElementById('_ucopy').addEventListener('click', copyCmd);
 
   const done = document.createElement('button');
   done.className = 'mbtn mbtn-primary';
-  done.textContent = 'Done';
+  done.textContent = tr('Done');
   done.addEventListener('click', closeModal);
   _mBtns.appendChild(done);
   openOverlay();
@@ -1328,7 +1466,7 @@ class SearchableDropdown {
       '<div class="sd-wrap">' +
         '<div class="sd-control">' +
           '<input class="sd-input" id="' + inputId + '" type="text" autocomplete="off" spellcheck="false" ' +
-            'placeholder="Choose" role="combobox" aria-expanded="false" aria-autocomplete="list">' +
+            'placeholder="' + escAttr(tr('Choose')) + '" role="combobox" aria-expanded="false" aria-autocomplete="list">' +
           '<span class="sd-arrow" aria-hidden="true"><svg viewBox="0 0 10 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m2 2 6 6-6 6"/></svg></span>' +
         '</div>' +
         '<div class="sd-list hidden" role="listbox"></div>' +
@@ -1345,8 +1483,8 @@ class SearchableDropdown {
   _renderList(items) {
     if (items.length === 0) {
       this._list.innerHTML = '<div class="sd-empty">' + (this.options.length
-        ? 'No results'
-        : 'No names yet. Load them in Settings.') + '</div>';
+        ? tr('No results')
+        : tr('No names yet. Load them in Settings.')) + '</div>';
       return;
     }
     this._list.innerHTML = items.map(o =>
@@ -1379,7 +1517,7 @@ class SearchableDropdown {
   _openList() {
     this._open = true;
     this._inp.setAttribute('aria-expanded', 'true');
-    this._inp.placeholder = 'Search';
+    this._inp.placeholder = tr('Search');
     this._list.classList.remove('hidden');
     this._arrow.classList.add('open');
   }
@@ -1388,13 +1526,19 @@ class SearchableDropdown {
     if (this._open) Picking.stop(this);
     this._open = false;
     this._inp.setAttribute('aria-expanded', 'false');
-    this._inp.placeholder = 'Choose';
+    this._inp.placeholder = tr('Choose');
     this._list.classList.add('hidden');
     this._arrow.classList.remove('open');
     this._inp.value = this._value;
   }
 
   _items() { return Array.from(this._list.querySelectorAll('.sd-item')); }
+
+  // New language: placeholder and the empty-list text
+  relabel() {
+    this._inp.placeholder = tr(this._open ? 'Search' : 'Choose');
+    if (!this._open) this._renderList(this.options);
+  }
 
   _setActive(i) {
     const items = this._items();
@@ -1628,7 +1772,7 @@ function parseDuration(str) {
   const m = str.match(/^(\d{1,2})(?::([0-5]?\d)(?::([0-5]?\d))?)?$/);
   if (m) return (+m[1]) * 3600 + (+(m[2] || 0)) * 60 + (+(m[3] || 0));
   let secs = 0, found = false;
-  const h = str.match(/(\d+(?:[.,]\d+)?)\s*(?:h|ч)/); if (h) { secs += parseFloat(h[1].replace(',', '.')) * 3600; found = true; }
+  const h = str.match(/(\d+(?:[.,]\d+)?)\s*(?:h|u|ч)/); if (h) { secs += parseFloat(h[1].replace(',', '.')) * 3600; found = true; }
   const mi = str.match(/(\d+)\s*(?:m|м)(?!s)/);       if (mi) { secs += (+mi[1]) * 60; found = true; }
   const s = str.match(/(\d+)\s*(?:s|с)/);             if (s)  { secs += +s[1]; found = true; }
   return found ? Math.round(secs) : null;
@@ -1651,7 +1795,7 @@ function updateHours() {
   if (total === null) {
     // Nothing to sum up yet: keep the screen quiet, show only real problems
     if (_totalChk.checked && _totalInp.value.trim()) {
-      _hDisp.innerHTML = '<span class="summary-error">Can\'t read this time. Try 8:30 or 8h 30m.</span>';
+      _hDisp.innerHTML = '<span class="summary-error">' + tr('Can\'t read this time. Try 8:30 or 8h 30m.') + '</span>';
       _hDisp.classList.remove('hidden');
     } else {
       _hDisp.classList.add('hidden');
@@ -1662,8 +1806,8 @@ function updateHours() {
   if (!_hDisp.querySelector('.sum-stats')) {
     _hDisp.innerHTML =
       '<div class="sum-stats">' +
-        '<div class="stat"><span class="stat-label">Worked</span><span class="stat-value" id="sumWorked"></span></div>' +
-        '<div class="stat" style="text-align:right"><span class="stat-label">Registered</span><span class="stat-value big" id="sumReg"></span></div>' +
+        '<div class="stat"><span class="stat-label">' + tr('Worked') + '</span><span class="stat-value" id="sumWorked"></span></div>' +
+        '<div class="stat" style="text-align:right"><span class="stat-label">' + tr('Registered') + '</span><span class="stat-value big" id="sumReg"></span></div>' +
       '</div>';
   }
   document.getElementById('sumWorked').textContent = fmtSecs(total);
@@ -1676,7 +1820,7 @@ function renderBreak(total) {
   if (!chk) return;
   chk.checked = _breakChoice !== null ? _breakChoice : (total !== null && breakApplies(total));
   document.getElementById('breakWhy').textContent =
-    _breakChoice !== null ? 'Set by you' : (_fromTimer ? 'Auto: off for timer times' : 'Auto: on from 9 hours');
+    tr(_breakChoice !== null ? 'Set by you' : (_fromTimer ? 'Auto: off for timer times' : 'Auto: on from 9 hours'));
 }
 
 /* Typed clock times. The hidden #clockIn / #clockOut keep "HH:MM:SS"
@@ -1866,7 +2010,7 @@ function bindClockFields() {
 // Switch between Clock In/Out (2 boxes) and Total time (1 box)
 function applyTimeMode() {
   const byTotal = _totalChk.checked;
-  document.getElementById('timeModeBtn').textContent = byTotal ? 'Use clock in / out' : 'Use total hours';
+  document.getElementById('timeModeBtn').textContent = tr(byTotal ? 'Use clock in / out' : 'Use total hours');
   document.getElementById('clockInGroup').classList.toggle('hidden', byTotal);
   document.getElementById('clockOutGroup').classList.toggle('hidden', byTotal);
   document.getElementById('totalGroup').classList.toggle('hidden', !byTotal);
@@ -1914,8 +2058,8 @@ function setBreakChoice(on) {
 function fmtSecs(s) {
   const h  = Math.floor(s / 3600);
   const m  = Math.floor((s % 3600) / 60);
-  const sc = s % 60;
-  return h + 'h ' + String(m).padStart(2, '0') + 'm' + (sc ? ' ' + String(sc).padStart(2, '0') + 's' : '');
+  const sc = s % 60, u = units();
+  return h + u[0] + ' ' + String(m).padStart(2, '0') + u[1] + (sc ? ' ' + String(sc).padStart(2, '0') + u[2] : '');
 }
 
 function nowHHMMSS() {
@@ -1932,7 +2076,7 @@ function toSecs(str) {
 // Project is a required field in the Google Form — block timer/export without it
 function requireProject() {
   if (projectDD && projectDD.getValue()) return true;
-  showToast('Choose a project first. The form requires it.');
+  showToast(tr('Choose a project first. The form requires it.'));
   const ctrl = document.querySelector('#projectWrap .sd-control');
   if (ctrl) {
     ctrl.classList.add('sd-error');
@@ -1967,11 +2111,19 @@ function setRunningUI(on) {
     _miniProg.style.strokeDashoffset = MINI_LEN;
     _ringProg.classList.remove('near', 'done');
     _miniProg.classList.remove('near', 'done');
-    _timerSub.textContent = 'Goal 8h';
-    _tMini.textContent = 'Timer';
-    _tSubMini.textContent = 'Goal 8h';
+    _timerSub.textContent = tr('Goal 8h');
+    _tMini.textContent = tr('Timer');
+    _tSubMini.textContent = tr('Goal 8h');
   }
   updateHours();
+}
+
+// Timer words in the current language (running or not)
+function renderTimerText() {
+  if (_startTime && _interval) renderRing(Math.floor((Date.now() - _startTime) / 1000));
+  else if (!_timerCard.classList.contains('running')) {
+    _timerSub.textContent = tr('Goal 8h'); _tMini.textContent = tr('Timer'); _tSubMini.textContent = tr('Goal 8h');
+  }
 }
 
 function renderRing(elapsed) {
@@ -1985,10 +2137,9 @@ function renderRing(elapsed) {
   });
   if (elapsed >= goal) {
     const over = elapsed - goal;
-    _timerSub.textContent = 'Goal reached · +' + Math.floor(over / 3600) + 'h ' + pad2(Math.floor((over % 3600) / 60)) + 'm';
+    _timerSub.textContent = tr('Goal reached · +{d}', { d: fmtHM(over) });
   } else {
-    const left = goal - elapsed;
-    _timerSub.textContent = Math.floor(left / 3600) + 'h ' + pad2(Math.floor((left % 3600) / 60)) + 'm to 8h';
+    _timerSub.textContent = tr('{d} to 8h', { d: fmtHM(goal - elapsed) });
   }
   _tMini.textContent = _timerElapsed.textContent;
   _tSubMini.textContent = _timerSub.textContent;
@@ -2074,15 +2225,15 @@ function tickTimer() {
   if (!_notified7h && elapsed >= 7 * 3600) {
     _notified7h = true;
     saveTimerState();
-    showToast('One hour to go until 8 hours.');
+    showToast(tr('One hour to go until 8 hours.'));
   }
 
   if (!_notified8h && elapsed >= 8 * 3600) {
     _notified8h = true;
     saveTimerState();
-    showModal('8 hours reached!', 'You\'ve hit your daily goal. Do you want to continue working?', [
-      { label: 'Yes, continue', action: closeModal },
-      { label: 'No, stop now',  action: () => { closeModal(); stopTimer(); } }
+    showModal(tr('8 hours reached!'), tr('You\'ve hit your daily goal. Do you want to continue working?'), [
+      { label: tr('Yes, continue'), action: closeModal },
+      { label: tr('No, stop now'),  action: () => { closeModal(); stopTimer(); } }
     ]);
   }
 
@@ -2091,7 +2242,7 @@ function tickTimer() {
     if (extra > _extraHours) {
       _extraHours = extra;
       saveTimerState();
-      showToast(extra + ' extra hour' + (extra > 1 ? 's' : '') + ' beyond 8h.');
+      showToast(tr('{n} extra hours beyond 8h.', { n: extra }));
     }
   }
 }
@@ -2136,22 +2287,22 @@ function showStopPreview() {
     '<div class="sum-row' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><strong>' + val + '</strong></div>';
 
   let html = '<div class="sum-rows">';
-  html += row('Clock in',  fmtClockFull(ci));
-  html += row('Clock out', fmtClockFull(co));
-  html += row('Worked',    fmtSecs(totalSecs));
-  html += row('Break',     hasBreak ? '−1h' : (totalSecs >= 32400 && _breakChoice === null ? 'None (timer)' : 'None'));
-  html += row('Registered', fmtSecs(reg), 'total');
+  html += row(tr('Clock in'),  fmtClockFull(ci));
+  html += row(tr('Clock out'), fmtClockFull(co));
+  html += row(tr('Worked'),    fmtSecs(totalSecs));
+  html += row(tr('Break'),     hasBreak ? '−1' + units()[0].trim() : tr(totalSecs >= 32400 && _breakChoice === null ? 'None (timer)' : 'None'));
+  html += row(tr('Registered'), fmtSecs(reg), 'total');
   html += '</div>';
 
   _onDismiss = finishStop;
-  _mTitle.textContent = 'Nice work';
+  _mTitle.textContent = tr('Nice work');
   _mMsg.innerHTML     = html;
   _mBtns.innerHTML    = '';
 
   // Confirm stop and edit — fills the form, no auto-export
   const btnConfirm = document.createElement('button');
   btnConfirm.className   = 'mbtn mbtn-primary';
-  btnConfirm.textContent = 'Done';
+  btnConfirm.textContent = tr('Done');
   btnConfirm.addEventListener('click', () => {
     closeModal();
     finishStop();
@@ -2160,7 +2311,7 @@ function showStopPreview() {
   // Cancel — opens "really?" confirmation
   const btnCancel = document.createElement('button');
   btnCancel.className   = 'mbtn mbtn-secondary';
-  btnCancel.textContent = 'Keep the timer running';
+  btnCancel.textContent = tr('Keep the timer running');
   btnCancel.addEventListener('click', () => { closeModal(); resumeTimer(); });
 
   _mBtns.appendChild(btnConfirm);
@@ -2182,11 +2333,11 @@ function finishStop() {
 function showExportModal() {
   if (!requireProject()) return;
   showModal(
-    'Send to Google Form?',
-    'The form opens pre-filled in a new tab. Press Submit there to finish.\nThis entry is also saved to your log.',
+    tr('Send to Google Form?'),
+    tr('The form opens pre-filled in a new tab. Press Submit there to finish.\nThis entry is also saved to your log.'),
     [
       {
-        label: 'Open the form',
+        label: tr('Open the form'),
         action: () => {
           closeModal();
           const angel   = angelDD.getValue();
@@ -2201,7 +2352,7 @@ function showExportModal() {
           localStorage.setItem(DRAFT_KEY, JSON.stringify({ project, savedOn: '' }));
         }
       },
-      { label: 'Cancel', action: closeModal }
+      { label: tr('Cancel'), action: closeModal }
     ]
   );
 }
@@ -2322,7 +2473,7 @@ function getMonthLog(year, month) {
 function aggregateByProject(entries) {
   const map = {};
   entries.forEach(e => {
-    const p = e.project || '(no project)';
+    const p = e.project || tr('(no project)');
     if (!map[p]) map[p] = { project: p, secs: 0, angels: new Set() };
     map[p].secs += e.registeredSecs || 0;
     if (e.angel) map[p].angels.add(e.angel);
@@ -2350,9 +2501,10 @@ function renderCalendar(year, month, entries) {
 
   let missed = 0;
   let html = '<div class="prog-cal">';
-  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d => {
+  for (let i = 0; i < 7; i++) {                         // Mo Tu We … in the chosen language (1 Jan 2024 was a Monday)
+    const d = cap(new Date(2024, 0, 1 + i).toLocaleDateString(lang(), { weekday: 'short' }).replace('.', '')).slice(0, 2);
     html += '<div class="prog-cal-dow">' + d + '</div>';
-  });
+  }
   for (let i = 0; i < firstDow; i++) html += '<div class="prog-cal-day blank"></div>';
 
   for (let day = 1; day <= daysInMonth; day++) {
@@ -2377,9 +2529,9 @@ function renderCalendar(year, month, entries) {
   html += '</div>';
   html +=
     '<div class="prog-cal-legend">' +
-      '<span><span class="prog-dot" style="background:var(--green)"></span>Logged</span>' +
-      '<span><span class="prog-dot" style="background:var(--red)"></span>Missed workday</span>' +
-      '<span>Tap a day for details</span>' +
+      '<span><span class="prog-dot" style="background:var(--green)"></span>' + tr('Logged') + '</span>' +
+      '<span><span class="prog-dot" style="background:var(--red)"></span>' + tr('Missed workday') + '</span>' +
+      '<span>' + tr('Tap a day for details') + '</span>' +
     '</div>';
   wrap.innerHTML = html;
 
@@ -2404,21 +2556,21 @@ function renderDayView(entries) {
   const dateStr = _progYear + '-' + String(_progMonth).padStart(2, '0') + '-' + String(_selectedDay).padStart(2, '0');
   // keep each entry's index in the month log so the delete button can find it
   const dayEntries = entries.map((e, i) => Object.assign({ _idx: i }, e)).filter(e => e.date === dateStr);
-  const niceDate = new Date(_progYear, _progMonth - 1, _selectedDay)
-    .toLocaleString('en', { weekday: 'long', month: 'long', day: 'numeric' });
+  const niceDate = cap(new Date(_progYear, _progMonth - 1, _selectedDay)
+    .toLocaleString(lang(), { weekday: 'long', month: 'long', day: 'numeric' }));
 
   let html =
     '<div class="day-head">' +
       '<span class="day-title">' + niceDate + '</span>' +
-      '<button class="link-btn" id="dayBackBtn">Whole month</button>' +
+      '<button class="link-btn" id="dayBackBtn">' + tr('Whole month') + '</button>' +
     '</div>';
 
   if (!dayEntries.length) {
-    html += '<div class="prog-empty">Nothing registered on this day.</div>';
+    html += '<div class="prog-empty">' + tr('Nothing registered on this day.') + '</div>';
   } else {
     const total = dayEntries.reduce((s, e) => s + (e.registeredSecs || 0), 0);
     dayEntries.forEach(e => {
-      const clock = (e.clockIn && e.clockOut) ? fmtClockFull(e.clockIn) + ' – ' + fmtClockFull(e.clockOut) : 'Entered as total hours';
+      const clock = (e.clockIn && e.clockOut) ? fmtClockFull(e.clockIn) + ' – ' + fmtClockFull(e.clockOut) : tr('Entered as total hours');
       html +=
         '<div class="entry">' +
           '<div class="entry-main">' +
@@ -2427,13 +2579,13 @@ function renderDayView(entries) {
             '<div class="entry-meta">' + escHtml(clock) + '</div>' +
           '</div>' +
           '<div class="entry-hours">' + fmtSecs(e.registeredSecs || 0) + '</div>' +
-          '<button class="del-btn" data-idx="' + e._idx + '" aria-label="Delete this entry" title="Delete this entry">' +
+          '<button class="del-btn" data-idx="' + e._idx + '" aria-label="' + escAttr(tr('Delete this entry')) + '" title="' + escAttr(tr('Delete this entry')) + '">' +
             '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>' +
           '</button>' +
         '</div>';
     });
-    html += '<div class="day-total"><strong>' + fmtSecs(total) + '</strong> registered · ' +
-      dayEntries.length + ' ' + (dayEntries.length === 1 ? 'entry' : 'entries') + '</div>';
+    html += '<div class="day-total">' + tr('{d} registered', { d: '<strong>' + fmtSecs(total) + '</strong>' }) + ' · ' +
+      tr('{n} entries', { n: dayEntries.length }) + '</div>';
   }
 
   dayView.innerHTML = html;
@@ -2447,16 +2599,16 @@ function renderDayView(entries) {
 }
 
 function confirmDeleteEntry(entry) {
-  const clock = (entry.clockIn && entry.clockOut) ? entry.clockIn + ' → ' + entry.clockOut : 'by total hours';
+  const clock = (entry.clockIn && entry.clockOut) ? entry.clockIn + ' → ' + entry.clockOut : tr('by total hours');
   showModal(
-    'Delete this entry?',
+    tr('Delete this entry?'),
     (entry.project || '—') + ' · ' + entry.date + '\n' +
     (entry.description || '—') + '\n' +
-    clock + ' · ' + fmtSecs(entry.registeredSecs || 0) + ' registered\n\n' +
-    'This only removes it from this app, not from the Google Form.',
+    clock + ' · ' + tr('{d} registered', { d: fmtSecs(entry.registeredSecs || 0) }) + '\n\n' +
+    tr('This only removes it from this app, not from the Google Form.'),
     [
-      { label: 'Delete entry', kind: 'danger', action: () => { deleteLogEntry(entry); closeModal(); } },
-      { label: 'Cancel',      action: closeModal }
+      { label: tr('Delete entry'), kind: 'danger', action: () => { deleteLogEntry(entry); closeModal(); } },
+      { label: tr('Cancel'),      action: closeModal }
     ]
   );
 }
@@ -2485,21 +2637,19 @@ function deleteLogEntry(entry) {
   const log = getMonthLog(_progYear, _progMonth);
   // match on content, not index, so a stale view can never delete the wrong row
   const i = log.findIndex(e => JSON.stringify(e) === JSON.stringify(entry));
-  if (i === -1) { showToast('Entry not found, nothing deleted.'); renderProgress(); return; }
+  if (i === -1) { showToast(tr('Entry not found, nothing deleted.')); renderProgress(); return; }
   log.splice(i, 1);
   localStorage.setItem(key, JSON.stringify(log));
   addTombstones([entryId(entry)]);
   renderProgress();
-  showToast('Entry deleted');
+  showToast(tr('Entry deleted'));
 }
 
 function renderProgress() {
   const entries = getMonthLog(_progYear, _progMonth);
   const rows    = aggregateByProject(entries);
 
-  const monthName = new Date(_progYear, _progMonth - 1, 1)
-    .toLocaleString('en', { month: 'long', year: 'numeric' });
-  document.getElementById('progMonthLbl').textContent = monthName;
+  document.getElementById('progMonthLbl').textContent = monthYear(_progYear, _progMonth);
 
   const missed = renderCalendar(_progYear, _progMonth, entries);
 
@@ -2508,9 +2658,9 @@ function renderProgress() {
   const tile = (label, value, cls) =>
     '<div class="stat glass"><span class="stat-label">' + label + '</span><span class="stat-value' + (cls ? ' ' + cls : '') + '">' + value + '</span></div>';
   document.getElementById('progSummary').innerHTML =
-    tile('Registered', fmtCompact(totalSecs)) +
-    tile('Days', String(daysWorked)) +
-    tile('Missed', String(missed), missed > 0 ? 'bad' : (entries.length ? 'good' : ''));
+    tile(tr('Registered'), fmtCompact(totalSecs)) +
+    tile(tr('Days'), String(daysWorked)) +
+    tile(tr('Missed'), String(missed), missed > 0 ? 'bad' : (entries.length ? 'good' : ''));
 
   const detail  = document.getElementById('progMonthDetail');
   const tableEl = document.getElementById('progTable');
@@ -2527,7 +2677,7 @@ function renderProgress() {
   dayView.style.display = 'none';
 
   if (!rows.length) {
-    tableEl.innerHTML = '<div class="prog-empty">No entries this month yet.<br>Send one to the form and it shows up here.</div>';
+    tableEl.innerHTML = '<div class="prog-empty">' + tr('No entries this month yet.<br>Send one to the form and it shows up here.') + '</div>';
     return;
   }
   const max = rows[0].secs || 1;
@@ -2543,13 +2693,14 @@ function renderProgress() {
 
 // "90h" or "7h 30m", for small tiles
 function fmtCompact(s) {
-  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
-  return m ? h + 'h ' + m + 'm' : h + 'h';
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), u = units();
+  return m ? h + u[0] + ' ' + m + u[1] : h + u[0];
 }
 
 // Hours and minutes only, for summaries
 function fmtHM(s) {
-  return Math.floor(s / 3600) + 'h ' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + 'm';
+  const u = units();
+  return Math.floor(s / 3600) + u[0] + ' ' + String(Math.floor((s % 3600) / 60)).padStart(2, '0') + u[1];
 }
 
 /* ================================================================
@@ -2707,7 +2858,7 @@ function showView(name) {
   });
   TabLens.set(idx, !first);
   _tabIndex = idx;
-  document.getElementById('viewTitle').textContent = VIEWS[name].title;
+  document.getElementById('viewTitle').textContent = tr(VIEWS[name].title);
   updateDock();
   if (name === 'progress') { _selectedDay = null; renderProgress(); }
   window.scrollTo({ top: 0 });
@@ -2727,25 +2878,25 @@ function hideProgress() { showView('log'); }
 
 function exportMonthLog() {
   const entries = getMonthLog(_progYear, _progMonth);
-  if (!entries.length) { showToast('No entries to export this month.'); return; }
-  const monthName = new Date(_progYear, _progMonth - 1, 1)
-    .toLocaleString('en', { month: 'long', year: 'numeric' });
+  if (!entries.length) { showToast(tr('No entries to export this month.')); return; }
+  const monthName = monthYear(_progYear, _progMonth);
   const text = entries.map(e =>
-    '[' + (e.timestamp ? new Date(e.timestamp).toLocaleString() : '—') + ']\n' +
-    'Angel:       ' + (e.angel       || '—') + '\n' +
-    'Project:     ' + (e.project     || '—') + '\n' +
-    'Description: ' + (e.description || '—') + '\n' +
-    'Date:        ' + (e.date        || '—') + '\n' +
-    'Clock In:    ' + (e.clockIn     || '—') + '\n' +
-    'Clock Out:   ' + (e.clockOut    || '—') + '\n' +
-    'Registered:  ' + fmtSecs(e.registeredSecs || 0) + '\n---'
+    '[' + (e.timestamp ? new Date(e.timestamp).toLocaleString(lang()) : '—') + ']\n' +
+    logLine('Angel', e.angel) + logLine('Project', e.project) + logLine('Description', e.description) +
+    logLine('Date', e.date) + logLine('Clock in', e.clockIn) + logLine('Clock out', e.clockOut) +
+    logLine('Registered', fmtSecs(e.registeredSecs || 0)) + '---'
   ).join('\n\n') + '\n';
   const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
   const a = document.createElement('a');
   a.href = url; a.download = 'Log(' + monthName + ').txt';
   document.body.appendChild(a); a.click();
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
-  showToast('Downloaded Log(' + monthName + ').txt');
+  showToast(tr('Downloaded {f}', { f: 'Log(' + monthName + ').txt' }));
+}
+// "Project:     Name" with the labels lined up, in the chosen language
+function logLine(label, value) {
+  const l = tr(label) + ':';
+  return l + ' '.repeat(Math.max(1, 14 - l.length)) + (value || '—') + '\n';
 }
 
 /* ================================================================
@@ -2781,7 +2932,7 @@ function downloadBackup() {
   a.href = url; a.download = fname;
   document.body.appendChild(a); a.click();
   setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 200);
-  showToast('Backup downloaded: ' + count + ' entr' + (count === 1 ? 'y' : 'ies') + '.');
+  showToast(tr('Backup downloaded: {n} entries.', { n: count }));
 }
 
 function importBackup(file) {
@@ -2828,10 +2979,10 @@ function importBackup(file) {
 
       renderProgress();
       Sync.soon();
-      showToast((added ? 'Imported ' + added + ' new entr' + (added === 1 ? 'y' : 'ies') + '. ' : '') +
-        (listsChanged ? 'Names loaded.' : (added ? '' : 'Nothing new to import.')));
+      showToast((added ? tr('Imported {n} new entries.', { n: added }) + ' ' : '') +
+        (listsChanged ? tr('Names loaded.') : (added ? '' : tr('Nothing new to import.'))));
     } catch (e) {
-      showToast('That file isn\'t a backup from this app. Nothing imported.');
+      showToast(tr('That file isn\'t a backup from this app. Nothing imported.'));
     }
   };
   reader.readAsText(file);
@@ -2839,11 +2990,11 @@ function importBackup(file) {
 
 function clearAllData() {
   showModal(
-    'Clear all data?',
-    'Permanently deletes all stored entries' + (Sync.connected() ? ', on every device synced with Dropbox' : '') + '.\nDownload a backup first?',
+    tr('Clear all data?'),
+    tr(Sync.connected() ? 'Permanently deletes all stored entries, on every device synced with Dropbox.' : 'Permanently deletes all stored entries.') + '\n' + tr('Download a backup first?'),
     [
       {
-        label: 'Download & Clear',
+        label: tr('Download & Clear'),
         action: () => {
           closeModal();
           const keys = [];
@@ -2857,11 +3008,8 @@ function clearAllData() {
           if (allEntries.length) {
             const text = allEntries.map(e =>
               '[' + (e.timestamp ? new Date(e.timestamp).toLocaleString() : '—') + ']\n' +
-              'Angel:       ' + (e.angel       || '—') + '\n' +
-              'Project:     ' + (e.project     || '—') + '\n' +
-              'Description: ' + (e.description || '—') + '\n' +
-              'Date:        ' + (e.date        || '—') + '\n' +
-              'Registered:  ' + fmtSecs(e.registeredSecs || 0) + '\n---'
+              logLine('Angel', e.angel) + logLine('Project', e.project) + logLine('Description', e.description) +
+              logLine('Date', e.date) + logLine('Registered', fmtSecs(e.registeredSecs || 0)) + '---'
             ).join('\n\n') + '\n';
             const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
             const a = document.createElement('a');
@@ -2871,28 +3019,28 @@ function clearAllData() {
           }
           wipeLogs();
           renderProgress();
-          showToast('All data cleared.');
+          showToast(tr('All data cleared.'));
         }
       },
       {
-        label: 'Clear without backup',
+        label: tr('Clear without backup'),
         action: () => {
           closeModal();
-          showModal('Are you sure?', 'This cannot be undone.', [
+          showModal(tr('Are you sure?'), tr('This cannot be undone.'), [
             {
-              label: 'Delete everything', kind: 'danger',
+              label: tr('Delete everything'), kind: 'danger',
               action: () => {
                 closeModal();
                 wipeLogs();
                 renderProgress();
-                showToast('All data cleared.');
+                showToast(tr('All data cleared.'));
               }
             },
-            { label: 'Cancel', action: closeModal }
+            { label: tr('Cancel'), action: closeModal }
           ]);
         }
       },
-      { label: 'Cancel', action: closeModal }
+      { label: tr('Cancel'), action: closeModal }
     ]
   );
 }
@@ -2902,13 +3050,13 @@ function clearAllData() {
  * ================================================================ */
 function showHelp() {
   showModal(
-    'How it works',
-    '1. Pick your angel and the project.\n' +
-    '2. Start the timer when you begin, stop it when you finish. Or type your clock-in and clock-out times (1745 becomes 17:45), tap the clock button for the wheel, or use a total.\n' +
-    '3. Press Send to Google Form. The form opens pre-filled; press Submit there.\n\n' +
-    '"Subtract 1h break" in the Time card takes 1 hour off. It ticks itself for typed days of 9 hours or more and stays off for timer times. Tap it to choose yourself.\n' +
-    'Progress shows your month: green days are logged, red are missed workdays.',
-    [{ label: 'Got it', action: closeModal }]
+    tr('How it works'),
+    '1. ' + tr('Pick your angel and the project.') + '\n' +
+    '2. ' + tr('Start the timer when you begin, stop it when you finish. Or type your clock-in and clock-out times (1745 becomes 17:45), tap the clock button for the wheel, or use a total.') + '\n' +
+    '3. ' + tr('Press Send to Google Form. The form opens pre-filled; press Submit there.') + '\n\n' +
+    tr('"Subtract 1h break" in the Time card takes 1 hour off. It ticks itself for typed days of 9 hours or more and stays off for timer times. Tap it to choose yourself.') + '\n' +
+    tr('Progress shows your month: green days are logged, red are missed workdays.'),
+    [{ label: tr('Got it'), action: closeModal }]
   );
 }
 
@@ -2962,7 +3110,7 @@ const Sync = {
     let saved; try { saved = JSON.parse(sessionStorage.getItem('hvnPkce') || 'null'); } catch { saved = null; }
     sessionStorage.removeItem('hvnPkce');
     if (p.has('error') || !saved || saved.state !== p.get('state')) {
-      showToast('Dropbox sign-in was cancelled.');
+      showToast(tr('Dropbox sign-in was cancelled.'));
       return false;
     }
     const r = await fetch('https://api.dropboxapi.com/oauth2/token', {
@@ -2972,10 +3120,10 @@ const Sync = {
         code_verifier: saved.verifier, client_id: DROPBOX_APP_KEY, redirect_uri: this._redirect()
       })
     });
-    if (!r.ok) { showToast('Dropbox sign-in failed. Try again from Settings.'); return false; }
+    if (!r.ok) { showToast(tr('Dropbox sign-in failed. Try again from Settings.')); return false; }
     const t = await r.json();
     this._saveAuth({ refresh: t.refresh_token, access: t.access_token, expires: Date.now() + (t.expires_in - 60) * 1000 });
-    showToast('Dropbox connected.');
+    showToast(tr('Dropbox connected.'));
     return true;
   },
 
@@ -2995,8 +3143,8 @@ const Sync = {
       method: 'POST',
       body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: a.refresh, client_id: DROPBOX_APP_KEY })
     });
-    if (r.status === 400 || r.status === 401) { this.disconnect(); throw new Error('Dropbox access was removed. Connect again in Settings.'); }
-    if (!r.ok) throw new Error('Dropbox is not reachable right now.');
+    if (r.status === 400 || r.status === 401) { this.disconnect(); throw new Error(tr('Dropbox access was removed. Connect again in Settings.')); }
+    if (!r.ok) throw new Error(tr('Dropbox is not reachable right now.'));
     const t = await r.json();
     a.access = t.access_token; a.expires = Date.now() + (t.expires_in - 60) * 1000;
     this._saveAuth(a);
@@ -3059,7 +3207,7 @@ const Sync = {
             return true;
           }
         }
-        throw new Error('Kept colliding with another device. Will retry.');
+        throw new Error(tr('Kept colliding with another device. Will retry.'));
       } catch (e) {
         this._setState({ syncing: false, lastError: e.message || String(e) });
         return false;
@@ -3148,14 +3296,14 @@ function renderSyncStatus() {
   const el = document.getElementById('syncStatus');
   const btn = document.getElementById('dbxBtnLabel');
   if (!el || !btn) return;
-  if (!Sync.enabled()) { el.textContent = 'Not set up yet.'; btn.textContent = 'Connect Dropbox'; return; }
-  if (!Sync.connected()) { el.textContent = 'Off. Entries stay in this browser only.'; btn.textContent = 'Connect Dropbox'; return; }
+  if (!Sync.enabled()) { el.textContent = tr('Not set up yet.'); btn.textContent = tr('Connect Dropbox'); return; }
+  if (!Sync.connected()) { el.textContent = tr('Off. Entries stay in this browser only.'); btn.textContent = tr('Connect Dropbox'); return; }
   const st = Sync._state();
-  btn.textContent = 'Sync now';
-  if (st.syncing) el.textContent = 'Syncing…';
-  else if (st.lastError) el.textContent = 'Last sync failed: ' + st.lastError;
-  else if (st.lastSync) el.textContent = 'Synced ' + new Date(st.lastSync).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + '.';
-  else el.textContent = 'Connected.';
+  btn.textContent = tr('Sync now');
+  if (st.syncing) el.textContent = tr('Syncing…');
+  else if (st.lastError) el.textContent = tr('Last sync failed: {e}', { e: st.lastError });
+  else if (st.lastSync) el.textContent = tr('Synced {time}.', { time: new Date(st.lastSync).toLocaleTimeString(lang(), { hour: '2-digit', minute: '2-digit' }) });
+  else el.textContent = tr('Connected.');
 }
 
 /* ================================================================
@@ -3225,7 +3373,7 @@ const Team = {
         link = l.status === 200 && l.body.links && l.body.links[0] && l.body.links[0].url;
       }
     }
-    if (!link) throw new Error('Dropbox didn\'t make the link (' + (sum || r.status) + ').');
+    if (!link) throw new Error(tr('Dropbox didn\'t make the link ({e}).', { e: sum || r.status }));
     this.becomeAdmin(link, lists.updatedAt);
     return { link };
   },
@@ -3289,7 +3437,7 @@ const Team = {
       let data = null;
       try { data = await this.read(t.link); } catch {}
       if (!data || !validNames(data.angels) || !validNames(data.projects)) {
-        if (force) showToast('Couldn\'t read the team names right now. Try again later.');
+        if (force) showToast(tr('Couldn\'t read the team names right now. Try again later.'));
         return false;
       }
       this.put(Object.assign(this.get(), { checked: Date.now() }));
@@ -3297,10 +3445,10 @@ const Team = {
       const same = JSON.stringify(data.angels) === JSON.stringify(ANGELS) && JSON.stringify(data.projects) === JSON.stringify(PROJECTS);
       if (newer && !same) {
         useLists(data.angels, data.projects, data.updatedAt || Date.now());
-        showToast('Team names updated: ' + ANGELS.length + ' angels, ' + PROJECTS.length + ' projects.');
+        showToast(tr('Team names updated: {a} angels, {p} projects.', { a: ANGELS.length, p: PROJECTS.length }));
         return true;
       }
-      if (force) showToast('Your names are up to date.');
+      if (force) showToast(tr('Your names are up to date.'));
       return false;
     })();
     try { return await this._checking; } finally { this._checking = null; }
@@ -3313,13 +3461,13 @@ const Team = {
     const raw = location.hash.slice(6);
     try { link = this.cleanLink(/^https?%3A/i.test(raw) ? decodeURIComponent(raw) : raw); } catch {}
     history.replaceState(null, '', location.pathname + location.search);
-    if (!link) { showToast('That invite link didn\'t look right.'); return false; }
+    if (!link) { showToast(tr('That invite link didn\'t look right.')); return false; }
     const t = this.get();
-    if (t.role === 'admin' && this.cleanLink(t.link) === link) { showToast('This is your own team link. Send it to your colleagues.'); return false; }
+    if (t.role === 'admin' && this.cleanLink(t.link) === link) { showToast(tr('This is your own team link. Send it to your colleagues.')); return false; }
     this.put({ role: 'member', link, setAt: Date.now(), checked: 0 });
     Sync.soon();
     this.check(true).then(got => {
-      if (got || ANGELS.length) showToast('You joined your team\'s names: ' + ANGELS.length + ' angels, ' + PROJECTS.length + ' projects. They update by themselves.');
+      if (got || ANGELS.length) showToast(tr('You joined your team\'s names: {a} angels, {p} projects. They update by themselves.', { a: ANGELS.length, p: PROJECTS.length }));
     });
     return true;
   }
@@ -3336,88 +3484,85 @@ function showTeamModal() {
   };
 
   if (role === 'member') {
-    _mTitle.textContent = 'Team names';
-    _mMsg.innerHTML = '<div class="steps"><p>This app gets its Angel and Project names from your team\'s link. ' +
-      'When the names change, they update here by themselves the next time you open the app.</p>' +
-      (t.checked ? '<p class="muted-note">Last checked ' + escHtml(new Date(t.checked).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) + '.</p>' : '') + '</div>';
-    btn('Check now', 'mbtn-primary', () => { closeModal(); Team.check(true); });
-    btn('Stop using team names', 'mbtn-secondary', () => {
+    _mTitle.textContent = tr('Team names');
+    _mMsg.innerHTML = '<div class="steps"><p>' + tr('This app gets its Angel and Project names from your team\'s link. When the names change, they update here by themselves the next time you open the app.') + '</p>' +
+      (t.checked ? '<p class="muted-note">' + escHtml(tr('Last checked {time}.', { time: new Date(t.checked).toLocaleString(lang(), { dateStyle: 'medium', timeStyle: 'short' }) })) + '</p>' : '') + '</div>';
+    btn(tr('Check now'), 'mbtn-primary', () => { closeModal(); Team.check(true); });
+    btn(tr('Stop using team names'), 'mbtn-secondary', () => {
       Team.put({ role: null, link: null, setAt: Date.now() }); Sync.soon(); closeModal();
-      showToast('Stopped. Your names stay as they are.');
+      showToast(tr('Stopped. Your names stay as they are.'));
     });
-    btn('Done', 'mbtn-secondary', closeModal);
+    btn(tr('Done'), 'mbtn-secondary', closeModal);
     openOverlay(); return;
   }
 
   if (role === 'admin') {
-    _mTitle.textContent = 'Share names with your team';
+    _mTitle.textContent = tr('Share names with your team');
     _mMsg.innerHTML = '<div class="steps">' +
-      '<p>Send this invite link to your colleagues by WhatsApp or email. They open it once on each phone or computer. ' +
-      'After that, every time you update the names with the bookmark, they get them by themselves.</p>' +
-      '<div class="code-wrap"><pre id="_inv"></pre><button id="_invCopy" class="copy-btn">Copy</button></div>' +
-      '<p class="muted-note">Anyone with this link can read the names, so send it only to the team. Their own hours stay in their own app.</p>' +
+      '<p>' + tr('Send this invite link to your colleagues by WhatsApp or email. They open it once on each phone or computer. After that, every time you update the names with the bookmark, they get them by themselves.') + '</p>' +
+      '<div class="code-wrap"><pre id="_inv"></pre><button id="_invCopy" class="copy-btn">' + tr('Copy') + '</button></div>' +
+      '<p class="muted-note">' + tr('Anyone with this link can read the names, so send it only to the team. Their own hours stay in their own app.') + '</p>' +
       '</div>';
     document.getElementById('_inv').textContent = Team.invite();
     const copy = () => navigator.clipboard.writeText(Team.invite()).then(() => {
-      const b = document.getElementById('_invCopy'); if (b) { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); }
-      showToast('Invite link copied.');
-    }).catch(() => showToast('Select the link and copy it.'));
+      const b = document.getElementById('_invCopy'); if (b) { b.textContent = tr('Copied'); setTimeout(() => { b.textContent = tr('Copy'); }, 2000); }
+      showToast(tr('Invite link copied.'));
+    }).catch(() => showToast(tr('Select the link and copy it.')));
     document.getElementById('_invCopy').addEventListener('click', copy);
-    if (navigator.share) btn('Send invite link', 'mbtn-primary', () => {
-      navigator.share({ title: 'HVN Angels', text: 'Open this to get the HVN names in the Angels app:', url: Team.invite() }).catch(() => {});
+    if (navigator.share) btn(tr('Send invite link'), 'mbtn-primary', () => {
+      navigator.share({ title: 'HVN Angels', text: tr('Open this to get the HVN names in the Angels app:'), url: Team.invite() }).catch(() => {});
     });
-    else btn('Copy invite link', 'mbtn-primary', copy);
-    btn('Stop sharing', 'mbtn-secondary', () => {
-      showModal('Stop sharing names?', 'The invite link stops working. Colleagues keep the names they have, but they won\'t get new ones.', [
-        { label: 'Stop sharing', kind: 'danger', action: () => { closeModal(); Team.stopSharing(); showToast('Sharing stopped.'); } },
-        { label: 'Cancel', action: showTeamModal }
+    else btn(tr('Copy invite link'), 'mbtn-primary', copy);
+    btn(tr('Stop sharing'), 'mbtn-secondary', () => {
+      showModal(tr('Stop sharing names?'), tr('The invite link stops working. Colleagues keep the names they have, but they won\'t get new ones.'), [
+        { label: tr('Stop sharing'), kind: 'danger', action: () => { closeModal(); Team.stopSharing(); showToast(tr('Sharing stopped.')); } },
+        { label: tr('Cancel'), action: showTeamModal }
       ]);
     });
-    btn('Done', 'mbtn-secondary', closeModal);
+    btn(tr('Done'), 'mbtn-secondary', closeModal);
     openOverlay(); return;
   }
 
-  _mTitle.textContent = 'Share names with your team';
+  _mTitle.textContent = tr('Share names with your team');
   if (!Sync.connected()) {
-    _mMsg.textContent = 'The names are shared from a file in your Dropbox, so connect Dropbox first (Settings › Sync).\n\n' +
-      'Got an invite link from a colleague instead? Just open it on this device.';
-    btn('Connect Dropbox', 'mbtn-primary', () => { closeModal(); Sync.connect(); });
-    btn('Cancel', 'mbtn-secondary', closeModal);
+    _mMsg.textContent = tr('The names are shared from a file in your Dropbox, so connect Dropbox first (Settings › Sync).') + '\n\n' +
+      tr('Got an invite link from a colleague instead? Just open it on this device.');
+    btn(tr('Connect Dropbox'), 'mbtn-primary', () => { closeModal(); Sync.connect(); });
+    btn(tr('Cancel'), 'mbtn-secondary', closeModal);
     openOverlay(); return;
   }
   if (!ANGELS.length || !PROJECTS.length) {
-    _mMsg.textContent = 'Load the names first (Update Angel and Project lists), then come back here.';
+    _mMsg.textContent = tr('Load the names first (Update Angel and Project lists), then come back here.');
     btn('OK', 'mbtn-primary', closeModal);
     openOverlay(); return;
   }
-  _mMsg.innerHTML = '<div class="steps"><p>Become the person who keeps everyone\'s names up to date. ' +
-    'You get an invite link for your colleagues. They open it once, and from then on every name update you make reaches their app.</p>' +
-    '<p class="muted-note">The names are saved in your Dropbox (Apps › your app › team-names.json). Anyone with the link can read them; they never go on the public website.</p></div>';
-  const go = btn('Create invite link', 'mbtn-primary', async () => {
-    go.disabled = true; go.textContent = 'Creating…';
+  _mMsg.innerHTML = '<div class="steps"><p>' + tr('Become the person who keeps everyone\'s names up to date. You get an invite link for your colleagues. They open it once, and from then on every name update you make reaches their app.') + '</p>' +
+    '<p class="muted-note">' + tr('The names are saved in your Dropbox (Apps › your app › team-names.json). Anyone with the link can read them; they never go on the public website.') + '</p></div>';
+  const go = btn(tr('Create invite link'), 'mbtn-primary', async () => {
+    go.disabled = true; go.textContent = tr('Creating…');
     try {
       const res = await Team.createInvite();
       if (res.needsScope) showTeamScopeHelp(); else showTeamModal();
     } catch (e) {
-      go.disabled = false; go.textContent = 'Create invite link';
-      showToast(e.message || 'Something went wrong. Try again.');
+      go.disabled = false; go.textContent = tr('Create invite link');
+      showToast(e.message || tr('Something went wrong. Try again.'));
     }
   });
-  btn('Cancel', 'mbtn-secondary', closeModal);
+  btn(tr('Cancel'), 'mbtn-secondary', closeModal);
   openOverlay();
 }
 
 // Dropbox needs one more permission before the app can make share links
 function showTeamScopeHelp() {
   _onDismiss = null;
-  _mTitle.textContent = 'One Dropbox setting first';
+  _mTitle.textContent = tr('One Dropbox setting first');
   _mBtns.innerHTML = '';
   _mMsg.innerHTML = '<div class="steps">' +
-    '<p><strong>1.</strong> Open the <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener">Dropbox App Console</a>, choose your app, open <strong>Permissions</strong>, tick <strong>sharing.write</strong> and press <strong>Submit</strong>.</p>' +
-    '<p><strong>2.</strong> Here in Settings, press <strong>Disconnect Dropbox</strong>, then <strong>Connect Dropbox</strong> again.</p>' +
-    '<p><strong>3.</strong> Come back to Share names with your team.</p>' +
-    '<details><summary>Or make the link yourself</summary>' +
-      '<p>On dropbox.com open Apps › your app, share <strong>team-names.json</strong>, copy the link and paste it here:</p>' +
+    '<p><strong>1.</strong> ' + tr('Open the <a href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener">Dropbox App Console</a>, choose your app, open <strong>Permissions</strong>, tick <strong>sharing.write</strong> and press <strong>Submit</strong>.') + '</p>' +
+    '<p><strong>2.</strong> ' + tr('Here in Settings, press <strong>Disconnect Dropbox</strong>, then <strong>Connect Dropbox</strong> again.') + '</p>' +
+    '<p><strong>3.</strong> ' + tr('Come back to Share names with your team.') + '</p>' +
+    '<details><summary>' + tr('Or make the link yourself') + '</summary>' +
+      '<p>' + tr('On dropbox.com open Apps › your app, share <strong>team-names.json</strong>, copy the link and paste it here:') + '</p>' +
       '<input type="url" class="text-inp paste-inp" id="_teamPaste" placeholder="https://www.dropbox.com/scl/fi/…" autocomplete="off">' +
     '</details></div>';
   const done = document.createElement('button');
@@ -3426,7 +3571,7 @@ function showTeamScopeHelp() {
     const v = document.getElementById('_teamPaste').value;
     if (v.trim()) {
       const link = Team.cleanLink(v);
-      if (!link) { showToast('That isn\'t a Dropbox link.'); return; }
+      if (!link) { showToast(tr('That isn\'t a Dropbox link.')); return; }
       Team.becomeAdmin(link, listsUpdatedAt());
       showTeamModal(); return;
     }
@@ -3442,14 +3587,17 @@ function showTeamScopeHelp() {
 let angelDD, projectDD;
 
 document.addEventListener('DOMContentLoaded', () => {
+  translateStatic();
+  document.querySelectorAll('.lang-opt').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+  document.querySelectorAll('.lang-row').forEach(r => r.addEventListener('click', () => setLang(r.dataset.lang)));
+
   // Today's date
   const t    = new Date();
   const yyyy = t.getFullYear();
   const mm   = pad2(t.getMonth() + 1);
   const dd   = pad2(t.getDate());
   document.getElementById('dateField').value = yyyy + '-' + mm + '-' + dd;
-  document.getElementById('todayLbl').textContent =
-    t.toLocaleDateString('en', { weekday: 'long', day: 'numeric', month: 'long' });
+  renderToday();
 
   // Load cached lists if available (override hardcoded defaults)
   try {
@@ -3551,7 +3699,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const setExpanded = (on, animate) => {
     _timerCard.classList.toggle('expanded', on);
     tToggle.setAttribute('aria-expanded', String(on));
-    tToggle.title = on ? 'Make the timer small' : 'Show the big timer';
+    tToggle.title = tr(on ? 'Make the timer small' : 'Show the big timer');
     localStorage.setItem('hvnTimerExpanded', on ? '1' : '');
     TimerMorph.set(on, animate);
   };
@@ -3581,13 +3729,13 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSyncStatus();
   };
   document.getElementById('dbxBtn').addEventListener('click', () => {
-    if (!Sync.enabled()) { showToast('Dropbox sync isn\'t set up in this copy yet.'); return; }
+    if (!Sync.enabled()) { showToast(tr('Dropbox sync isn\'t set up in this copy yet.')); return; }
     if (Sync.connected()) Sync.sync(); else Sync.connect();
   });
   document.getElementById('dbxOffBtn').addEventListener('click', () => {
-    showModal('Disconnect Dropbox?', 'This device stops syncing. Entries already here stay, and nothing is deleted from Dropbox.', [
-      { label: 'Disconnect', kind: 'danger', action: () => { closeModal(); Sync.disconnect(); updateDbxRows(); } },
-      { label: 'Cancel', action: closeModal }
+    showModal(tr('Disconnect Dropbox?'), tr('This device stops syncing. Entries already here stay, and nothing is deleted from Dropbox.'), [
+      { label: tr('Disconnect'), kind: 'danger', action: () => { closeModal(); Sync.disconnect(); updateDbxRows(); } },
+      { label: tr('Cancel'), action: closeModal }
     ]);
   });
   updateDbxRows();
