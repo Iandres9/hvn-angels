@@ -367,9 +367,15 @@
       color: var(--text-3);
     }
     .timer-card.running .timer-elapsed { color: var(--text); font-weight: 400; }
-    /* Under the big time: at most ~136px wide so it stays inside the ring in every language;
-       "Goal reached" and the extra time go on two lines on purpose */
-    .timer-sub { font-size: 0.875rem; line-height: 1.3; color: var(--text-3); font-variant-numeric: tabular-nums; text-align: center; white-space: pre-line; max-width: 136px; }
+    /* The big time sits in the exact centre of the ring; the small words hang just below it,
+       at most 136px wide so they stay inside the ring in every language */
+    .timer-sub {
+      position: absolute; left: 50%; top: calc(50% + 21px); transform: translateX(-50%);
+      width: 136px; font-size: 0.6875rem; line-height: 1.35; color: var(--text-3);
+      font-variant-numeric: tabular-nums; text-align: center;
+    }
+    .timer-sub > span { display: block; }
+    .timer-sub .goal-ok { color: var(--green); font-weight: 500; }
     .timer-card.running .timer-sub { color: var(--text-2); }
 
     .timer-main, .stop-btn {
@@ -2159,7 +2165,10 @@ function renderRing(elapsed) {
   });
   const keep = d => fmtHM(d).replace(/ /g, '\u00a0');   // "7 ч 58 мин" never splits across lines
   if (elapsed >= goal) {
-    _timerSub.textContent = tr('Goal reached') + '\n+' + keep(elapsed - goal);
+    const ok = document.createElement('span'), more = document.createElement('span');
+    ok.className = 'goal-ok'; ok.textContent = tr('Goal reached');
+    more.textContent = '+' + keep(elapsed - goal);
+    _timerSub.replaceChildren(ok, more);
     _tSubMini.textContent = tr('Goal reached');          // the small bar already shows the full time
   } else {
     _timerSub.textContent = _tSubMini.textContent = tr('{d} to 8h', { d: keep(goal - elapsed) });
